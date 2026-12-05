@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
+  <title>StepMorph — Turn Screen Recordings &amp; Screenshots into Editable Step-by-Step Guides</title>
+  <meta name="description" content="Turn .mp4/.webm screen recordings or screenshots into editable step-by-step SOPs and interactive click-through demos 100% locally in your browser — with free Markdown export, 1-step image swap, and privacy blur.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar no-print">
+      <div class="brand">
+        <a href="../" class="back-link">&larr; ArunoMax Labs</a>
+        <h1>StepMorph</h1>
+        <p>Turn screen recordings &amp; screenshots into editable SOPs and interactive click-through demos — 100% in your browser.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="guide-switcher" aria-label="Guide library selector">
+          <select id="guideSelect" aria-label="Select saved guide"></select>
+          <button type="button" id="newGuideBtn" class="btn btn-sm">+ New Guide</button>
+          <button type="button" id="deleteGuideBtn" class="btn btn-ghost btn-sm" title="Delete current guide">Delete</button>
+        </div>
+        <span id="guideQuotaBadge" class="quota-tag">1 / 5 free guides</span>
+        <button type="button" id="openProBtn" class="btn btn-pro">★ Pro / Export</button>
+      </div>
+    </header>
+
+    <section class="action-strip no-print" aria-label="Guide controls and exports">
+      <div class="action-group title-group">
+        <input type="text" id="guideTitleInput" class="guide-title-input" aria-label="Guide title" placeholder="Guide title">
+        <div class="mode-tabs" role="tablist" aria-label="View mode">
+          <button type="button" class="mode-tab active" data-mode="sop" role="tab" aria-selected="true">SOP View</button>
+          <button type="button" class="mode-tab" data-mode="demo" role="tab" aria-selected="false">Interactive Click-Demo</button>
+          <button type="button" class="mode-tab" data-mode="editor" role="tab" aria-selected="false">Step Editor</button>
+        </div>
+      </div>
+      <div class="action-group">
+        <button type="button" id="copyMarkdownBtn" class="btn btn-primary">Copy Markdown (Free)</button>
+        <button type="button" id="exportHtmlBtn" class="btn">Export Click-Demo HTML</button>
+        <button type="button" id="printPdfBtn" class="btn">Print / Save PDF</button>
+        <button type="button" id="resetSampleBtn" class="btn btn-ghost btn-sm">Reset Sample</button>
+      </div>
+    </section>
+
+    <section id="importDropzone" class="import-strip no-print" aria-label="Import video or screenshots">
+      <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden">
+      <input type="file" id="screenshotsFileInput" accept="image/png,image/jpeg,image/webp" multiple class="hidden">
+      <input type="file" id="swapImageInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+      <div class="import-info">
+        <strong>100% Browser-Local Capture</strong>
+        <span>Drop an <code>.mp4</code> / <code>.webm</code> recording or screenshots here · Press <strong>Ctrl+V</strong> to paste · Drag an image onto any step for <strong>1-Step Swap</strong></span>
+      </div>
+      <div class="import-actions">
+        <button type="button" id="pickVideoBtn" class="btn btn-sm">Import Video (.mp4/.webm)</button>
+        <button type="button" id="pickScreenshotsBtn" class="btn btn-sm">+ Import Screenshots</button>
+        <button type="button" id="addBlankStepBtn" class="btn btn-ghost btn-sm">+ Blank Step</button>
+      </div>
+    </section>
+
+    <section id="videoPanel" class="panel video-panel hidden no-print" aria-label="In-browser video frame extractor">
+      <div class="video-panel-head">
+        <div>
+          <strong id="videoFileName">Video Frame Extractor</strong>
+          <span class="video-sub">Scrub to any moment and press <strong>Spacebar</strong> to snap a step — or auto-extract scene changes.</span>
+        </div>
+        <button type="button" id="closeVideoBtn" class="btn btn-ghost btn-sm">Close Video</button>
+      </div>
+      <div class="video-workspace">
+        <div class="video-stage">
+          <video id="sourceVideo" muted playsinline preload="metadata"></video>
+        </div>
+        <div class="video-controls">
+          <div class="scrubber-row">
+            <button type="button" id="videoPlayBtn" class="btn btn-sm">Play</button>
+            <input type="range" id="videoScrubber" min="0" max="100" step="0.05" value="0" aria-label="Video timeline scrubber">
+            <span id="videoTimeLabel" class="mono-meta">0:00.0 / 0:00.0</span>
+          </div>
+          <div class="video-action-row">
+            <button type="button" id="snapFrameBtn" class="btn btn-primary">Snap Frame (Spacebar)</button>
+            <div class="auto-extract-group">
+              <label for="extractIntervalSelect">Interval</label>
+              <select id="extractIntervalSelect" aria-label="Auto extract sampling interval">
+                <option value="0.75">0.75s</option>
+                <option value="1.0" selected>1.0s</option>
+                <option value="1.5">1.5s</option>
+              </select>
+              <button type="button" id="autoExtractBtn" class="btn">Auto-Extract Keyframes</button>
+              <button type="button" id="cancelExtractBtn" class="btn btn-danger btn-sm hidden">Cancel</button>
+            </div>
+          </div>
+          <div id="extractProgressWrap" class="extract-progress hidden">
+            <div class="bar-track"><div id="extractProgressFill" class="bar-fill"></div></div>
+            <span id="extractProgressText" class="mono-meta">Analyzing frames...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <!-- PRINT-ONLY HEADER -->
+      <div class="print-only-header">
+        <h1 id="printGuideTitle"></h1>
+        <p id="printGuideSubtitle"></p>
+      </div>
+
+      <!-- MODE 1: SKIMMABLE SOP VIEW -->
+      <section id="sopModeSection" class="mode-section" aria-label="Skimmable SOP view">
+        <div class="sop-meta-bar no-print">
+          <input type="text" id="guideSubtitleInput" class="guide-subtitle-input" aria-label="Guide summary subtitle" placeholder="Optional one-line summary for this SOP guide...">
+          <span id="sopStepCountBadge" class="quota-tag">4 steps</span>
+        </div>
+
+        <div id="sopStepsList" class="sop-steps-list"></div>
+
+        <div class="markdown-preview-box no-print">
+          <div class="markdown-preview-head">
+            <strong>Markdown SOP Preview (100% Free — Ready for Notion, Confluence, GitHub &amp; Slack)</strong>
+            <button type="button" id="copyMarkdownInlineBtn" class="btn btn-sm btn-primary">Copy Markdown</button>
+          </div>
+          <pre id="markdownPreview"></pre>
+        </div>
+
+        <div id="printBrandFooter" class="print-only-footer">Made with StepMorph · arunomax.github.io/stepmorph</div>
+      </section>
+
+      <!-- MODE 2: INTERACTIVE CLICK-THROUGH DEMO -->
+      <section id="demoModeSection" class="mode-section hidden no-print" aria-label="Interactive click-through demo">
+        <div class="panel demo-shell">
+          <div class="demo-progress-row">
+            <strong id="demoStepCounter">Step 1 of 4</strong>
+            <span id="demoInstructionHint">Click the pulsing blue hotspot on the screen to advance</span>
+          </div>
+          <div class="bar-track">
+            <div id="demoBarFill" class="bar-fill"></div>
+          </div>
+
+          <div class="demo-step-head">
+            <div>
+              <h2 id="demoStepTitle"></h2>
+              <p id="demoStepDesc"></p>
+            </div>
+            <button type="button" id="demoEditStepBtn" class="btn btn-sm">Edit This Step</button>
+          </div>
+
+          <div id="demoStage" class="stage-frame demo-stage">
+            <img id="demoStepImg" alt="Interactive walkthrough step screenshot">
+            <div id="demoOverlayLayer" class="overlay-layer"></div>
+          </div>
+
+          <div id="demoCompleteBanner" class="demo-complete hidden">
+            <span>✓ Walkthrough complete! Visitors clicked through every step smoothly.</span>
+            <button type="button" id="demoRestartTopBtn" class="btn btn-primary btn-sm">Restart Demo</button>
+          </div>
+
+          <div class="demo-nav-bar">
+            <button type="button" id="demoPrevBtn" class="btn">&larr; Previous</button>
+            <div id="demoDots" class="demo-dots" aria-label="Jump to step"></div>
+            <button type="button" id="demoNextBtn" class="btn btn-primary">Next Step &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 3: STEP EDITOR (HOTSPOT + PRIVACY BLUR + 1-STEP SWAP) -->
+      <section id="editorModeSection" class="mode-section hidden no-print" aria-label="Step editor">
+        <div class="editor-grid">
+          <div class="panel canvas-panel">
+            <div class="editor-toolbar">
+              <div class="tool-toggle" role="group" aria-label="Canvas annotation tool">
+                <button type="button" id="toolHotspotBtn" class="tool-btn active" data-tool="hotspot">● Place Hotspot (Click)</button>
+                <button type="button" id="toolBlurBtn" class="tool-btn" data-tool="blur">▦ Privacy Blur (Drag)</button>
+              </div>
+              <div class="editor-toolbar-right">
+                <button type="button" id="clearHotspotBtn" class="btn btn-ghost btn-sm">Remove Hotspot</button>
+                <button type="button" id="editorSwapBtn" class="btn btn-sm">1-Step Swap Image</button>
+              </div>
+            </div>
+
+            <div class="canvas-hint-bar">
+              <span id="editorCanvasHint"><strong>Click anywhere</strong> on the screenshot to place or move the pulsing click-hotspot · Drop an image to swap in place.</span>
+              <span id="editorStepCoords" class="mono-meta"></span>
+            </div>
+
+            <div id="editorStage" class="stage-frame editor-stage" aria-label="Step annotation canvas">
+              <img id="editorStepImg" alt="Selected step screenshot">
+              <div id="editorOverlayLayer" class="overlay-layer"></div>
+              <div id="blurDraftBox" class="blur-draft-box hidden"></div>
+              <div class="drop-overlay">
+                <div class="drop-overlay-box">Drop image to swap this step's screenshot (keeps title, hotspot &amp; blurs)</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar-stack">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 id="editorStepHeading">Step #1</h2>
+                <div class="reorder-btns">
+                  <button type="button" id="editorMoveUpBtn" class="btn btn-sm" title="Move step up">&uarr;</button>
+                  <button type="button" id="editorMoveDownBtn" class="btn btn-sm" title="Move step down">&darr;</button>
+                  <button type="button" id="editorDeleteStepBtn" class="btn btn-danger btn-sm">Delete</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="stepTitleInput">Step Title</label>
+                <input type="text" id="stepTitleInput" placeholder="e.g. Open Workspace Settings">
+              </div>
+
+              <div class="field">
+                <label for="stepDescInput">Step Instructions / Caption</label>
+                <textarea id="stepDescInput" rows="3" placeholder="Explain what to click or verify in this step..."></textarea>
+              </div>
+
+              <div class="field">
+                <div class="blur-list-head">
+                  <label>Privacy Blur / Redaction Boxes</label>
+                  <span id="blurCountTag" class="quota-tag">0 boxes</span>
+                </div>
+                <div id="blurBoxesList" class="blur-boxes-list"></div>
+                <p class="helper-note" id="blurExportNote">Free exports display visual blur masks. Pro permanently pixelates &amp; burns redactions into exported Canvas frames.</p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2 id="sidebarStepsCount">All Steps (4)</h2>
+                <button type="button" id="sidebarAddStepBtn" class="btn btn-sm">+ Step</button>
+              </div>
+              <div id="editorStepList" class="step-mini-list"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <section class="upsell-bar no-print" id="upsellBar">
+      <div>
+        <strong>Unlock Unlimited Guides, Unbranded HTML/PDF Exports &amp; Permanent Blur Burn-In</strong>
+        <p>Free includes 5 local guides &amp; unlimited Markdown copy. Upgrade with Solo Starter Pack ($49 USD one-time) or Creator Pro ($16 USD/mo).</p>
+      </div>
+      <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
+    </section>
+
+    <footer class="footer no-print">
+      <span>StepMorph — 100% browser-local video/screenshot SOP &amp; clickable walkthrough builder.</span>
+      <span>Operated by Arun Kareer / ArunoMax Labs · ABN 79 261 375 532 · <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <div id="proModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="proModalTitle">Unlock StepMorph Pro</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div class="plan-box plan-featured">
+        <div class="plan-head">
+          <h4>Solo Starter Pack — $49 USD one-time</h4>
+          <span class="badge-pro">Best Value</span>
+        </div>
+        <p class="plan-desc">Pay once for unlimited saved guides, clean unbranded Interactive HTML &amp; PDF exports, and permanent pixel-level Privacy Blur burn-in.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutStarterPackBtn" class="btn btn-pro">Unlock Solo Starter Pack — $49 USD</button>
+        </div>
+        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
+      </div>
+
+      <div class="plan-box">
+        <div class="plan-head">
+          <h4>Creator Pro — $16 USD / month</h4>
+        </div>
+        <p class="plan-desc">All StepMorph Pro features — unlimited guides, unbranded client-ready HTML click-demos, clean PDFs, and permanent privacy blur burn-in — billed monthly.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutCreatorProBtn" class="btn">Start Creator Pro — $16 USD/mo</button>
+        </div>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
+      </div>
+
+      <div id="proUnlockedBox" class="plan-box hidden">
+        <h4>StepMorph Pro Active ✓</h4>
+        <p class="plan-desc">Unlimited saved guides, unbranded Interactive HTML &amp; PDF exports, and permanent pixel-level Privacy Blur burn-in are active.</p>
+      </div>
+
+      <div class="unlock-row">
+        <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
+        <button type="button" id="applyUnlockBtn" class="btn btn-pro">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
