@@ -84,6 +84,18 @@
       font-size: 1.06rem;
       max-width: 660px;
     }
+    .cta-btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1020;
+      text-decoration: none;
+    }
+    .cta-btn:hover { opacity: 0.92; text-decoration: none; }
     section { margin-top: 44px; }
     h2 {
       font-size: 1.35rem;
@@ -166,8 +178,8 @@
         <span>ArunoMax Labs</span>
       </div>
       <nav aria-label="Primary navigation">
+        <a href="./realmargincalc/">RealMarginCalc</a>
         <a href="#products">Products</a>
-        <a href="#pricing">Pricing</a>
         <a href="#policies">Policies</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -181,13 +193,14 @@
           ArunoMax Labs builds practical SaaS micro-tools, profit calculators, and downloadable spreadsheet
           bundles designed to give solo sellers and freelancers instant clarity on real margins, fees, and pricing.
         </p>
+        <a class="cta-btn" href="./realmargincalc/">Launch RealMarginCalc (Free) &rarr;</a>
       </div>
 
       <section id="products">
         <h2>Software Products</h2>
         <div class="grid">
           <article class="card featured">
-            <span class="badge">Flagship Release</span>
+            <span class="badge">Live Now</span>
             <h3>RealMarginCalc</h3>
             <p>
               Multi-platform net profit and reverse-margin calculator across Etsy (including 15% Offsite Ads shock),
@@ -198,10 +211,11 @@
               <li><strong>Pro Monthly:</strong> $19 AUD / month — unlimited saved SKUs &amp; CSV export</li>
               <li><strong>Lifetime Pro + Seller Pricing Bundle:</strong> $49 AUD one-time — lifetime Pro access &amp; downloadable templates</li>
             </ul>
+            <a class="cta-btn" href="./realmargincalc/">Open RealMarginCalc &rarr;</a>
           </article>
 
           <article class="card">
-            <span class="badge soon">In Development</span>
+            <span class="badge soon">Coming Next</span>
             <h3>Freelancer Rate Calc (AU)</h3>
             <p>
               Reverse hourly and project rate calculator tailored for Australian sole traders, factoring in
@@ -209,7 +223,7 @@
             </p>
             <ul class="price-list">
               <li><strong>Free Core:</strong> $0 AUD</li>
-              <li><strong>Pro Template Bundle:</strong> $19–$24 AUD one-time</li>
+              <li><strong>Pro Template Bundle:</strong> $24 AUD one-time</li>
             </ul>
           </article>
 
@@ -233,7 +247,7 @@
         <div class="policy-box">
           <p>
             All paid upgrades and digital bundles are billed in Australian Dollars (AUD) and processed securely
-            through Stripe (supporting Apple Pay, Google Pay, Link, Visa, Mastercard, Amex, and Australian eftpos).
+            through Stripe (supporting Apple Pay, Stripe Link, Visa, Mastercard, Amex, and Australian eftpos).
             Prices for Australian customers include 10% GST. Charges appear on your bank or card statement as
             <span class="meta-strong">ARUNOMAX LABS</span>.
           </p>
