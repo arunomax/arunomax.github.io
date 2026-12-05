@@ -35,7 +35,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       padding-bottom: 22px;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
@@ -59,9 +59,39 @@
       color: #0b1020;
       font-size: 0.95rem;
     }
-    nav { display: flex; gap: 20px; font-size: 0.94rem; flex-wrap: wrap; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    nav { display: flex; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
     nav a { color: var(--muted); }
     nav a:hover { color: var(--text); }
+    .currency-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .currency-switcher select {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .currency-switcher select option {
+      background: #121a30;
+      color: #f1f5f9;
+    }
     .hero { padding: 48px 0 32px; }
     .pill {
       display: inline-block;
@@ -183,14 +213,6 @@
       background: rgba(52, 211, 153, 0.14);
       color: var(--ok);
     }
-    .badge.soon {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--muted);
-    }
-    .badge.lab {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-    }
     .cat-tag {
       font-size: 0.74rem;
       color: var(--muted);
@@ -205,6 +227,12 @@
       color: var(--muted);
     }
     .price-line strong { color: var(--text); }
+    .fx-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: -12px;
+      margin-bottom: 18px;
+    }
     .card .cta-btn {
       margin-top: 6px;
       text-align: center;
@@ -243,17 +271,27 @@
         <span class="logo">AM</span>
         <span>ArunoMax Labs</span>
       </div>
-      <nav aria-label="Primary navigation">
-        <a href="#apps">Apps</a>
-        <a href="./realmargincalc/">RealMarginCalc</a>
-        <a href="./freelancer-rate-calc/">Freelancer Rate Calc</a>
-        <a href="./listingstudio/">ListingStudio</a>
-        <a href="./pinrelay/">PinRelay</a>
-        <a href="./stepmorph/">StepMorph</a>
-        <a href="./dealpulse/">DealPulse</a>
-        <a href="#policies">Policies</a>
-        <a href="#contact">Contact</a>
-      </nav>
+      <div class="header-right">
+        <nav aria-label="Primary navigation">
+          <a href="#apps">Apps</a>
+          <a href="#policies">Policies</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <label class="currency-switcher" aria-label="Display currency">
+          <span>Currency:</span>
+          <select id="hubCurrencySelect">
+            <option value="USD">USD ($)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="CAD">CAD (C$)</option>
+            <option value="NZD">NZD (NZ$)</option>
+            <option value="INR">INR (₹)</option>
+            <option value="SGD">SGD (S$)</option>
+            <option value="JPY">JPY (¥)</option>
+          </select>
+        </label>
+      </div>
     </header>
 
     <main>
@@ -276,6 +314,7 @@
             <button type="button" class="filter-btn" data-filter="workflow">Creator &amp; Workflow (3)</button>
           </div>
         </div>
+        <p id="fxHint" class="fx-note">Prices shown in USD. Switch currency in the top-right corner for local estimates; checkout converts automatically.</p>
 
         <div class="category-group" data-category="commerce">
           <div class="category-title">Commerce &amp; Finance</div>
@@ -291,7 +330,7 @@
                 Amazon FBA / OA flips, Shopify, TikTok Shop, and eBay — supporting 9 global currencies.
               </p>
               <div class="price-line">
-                <strong>Free Core</strong> &middot; Pro <strong>$18 USD/mo</strong> or <strong>$48 USD</strong> Lifetime
+                <strong>Free Core</strong> &middot; Pro <strong class="js-price" data-usd="18" data-suffix="/mo">$18 USD/mo</strong> or <strong class="js-price" data-usd="48" data-suffix="">$48 USD</strong> Lifetime
               </div>
               <a class="cta-btn" href="./realmargincalc/">Open RealMarginCalc &rarr;</a>
             </article>
@@ -307,7 +346,7 @@
                 billable utilization, non-billable overhead, and multi-currency presets.
               </p>
               <div class="price-line">
-                <strong>Free Core</strong> &middot; Pro Bundle <strong>$24 USD</strong> one-time
+                <strong>Free Core</strong> &middot; Pro Bundle <strong class="js-price" data-usd="24" data-suffix="">$24 USD</strong> one-time
               </div>
               <a class="cta-btn" href="./freelancer-rate-calc/">Open Freelancer Rate Calc &rarr;</a>
             </article>
@@ -323,7 +362,7 @@
                 tags, and mobile truncation across major online marketplaces.
               </p>
               <div class="price-line">
-                <strong>Free Core</strong> &middot; Pro <strong>$18 USD/mo</strong> or <strong>$48 USD</strong> one-time
+                <strong>Free Core</strong> &middot; Pro <strong class="js-price" data-usd="18" data-suffix="/mo">$18 USD/mo</strong> or <strong class="js-price" data-usd="48" data-suffix="">$48 USD</strong> one-time
               </div>
               <a class="cta-btn" href="./listingstudio/">Open ListingStudio &rarr;</a>
             </article>
@@ -344,7 +383,7 @@
                 or zero-login client review HTML pack, and copy grouped edits as a 1-click AI coding fix prompt.
               </p>
               <div class="price-line">
-                <strong>Free Tier</strong> &middot; <strong>$15 USD/mo</strong> &middot; <strong>$59 USD Launch Pass</strong>
+                <strong>Free Tier</strong> &middot; <strong class="js-price" data-usd="15" data-suffix="/mo">$15 USD/mo</strong> &middot; <strong class="js-price" data-usd="59" data-suffix="">$59 USD</strong> Launch Pass
               </div>
               <a class="cta-btn" href="./pinrelay/">Open PinRelay &rarr;</a>
             </article>
@@ -360,7 +399,7 @@
                 step-by-step SOP and clickable guide — swap one frame instead of re-recording.
               </p>
               <div class="price-line">
-                <strong>Free Tier</strong> &middot; <strong>$16 USD/mo</strong> &middot; <strong>$49 USD Starter Pack</strong>
+                <strong>Free Tier</strong> &middot; <strong class="js-price" data-usd="16" data-suffix="/mo">$16 USD/mo</strong> &middot; <strong class="js-price" data-usd="49" data-suffix="">$49 USD</strong> Starter Pack
               </div>
               <a class="cta-btn" href="./stepmorph/">Open StepMorph &rarr;</a>
             </article>
@@ -376,7 +415,7 @@
                 page-by-page dwell insights and a sticky Approve, Book, or Pay Deposit bar.
               </p>
               <div class="price-line">
-                <strong>Free Tier</strong> &middot; <strong>$14 USD/mo</strong> &middot; <strong>$29 USD 90-Day Pass</strong>
+                <strong>Free Tier</strong> &middot; <strong class="js-price" data-usd="14" data-suffix="/mo">$14 USD/mo</strong> &middot; <strong class="js-price" data-usd="29" data-suffix="">$29 USD</strong> 90-Day Pass
               </div>
               <a class="cta-btn" href="./dealpulse/">Open DealPulse &rarr;</a>
             </article>
@@ -389,8 +428,7 @@
         <div class="policy-box">
           <p>
             All paid upgrades and digital bundles are priced in US Dollars (USD) with automatic local-currency
-            checkout via Stripe (supporting Apple Pay, Google Pay, Link, Cards, UPI in India, Pix in Brazil,
-            Afterpay, Klarna, and Zip). Prices for Australian buyers include 10% GST where applicable.
+            checkout (supporting Apple Pay, Google Pay, Link, Cards, UPI, Pix, Afterpay, Klarna, and Zip).
             Charges appear on your statement as <span class="meta-strong">ARUNOMAX LABS</span>.
           </p>
         </div>
@@ -417,20 +455,17 @@
             <h3>Privacy-First by Default</h3>
             <p>
               Core tool inputs stay locally in your browser. ArunoMax Labs never stores payment card
-              details; all billing is handled directly by Stripe.
+              details; all checkout and billing data is handled securely by our payment processor.
             </p>
           </div>
         </div>
       </section>
 
       <section id="contact">
-        <h2>Support &amp; Studio Details</h2>
+        <h2>Support &amp; Links</h2>
         <div class="policy-box">
           <p>
-            <strong>Support:</strong> <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a> (replies within 1–2 business days)<br>
-            <strong>Legal Entity:</strong> Arun Kareer (Sole Trader, trading as ArunoMax Labs)<br>
-            <strong>ABN:</strong> 79 261 375 532 (GST-registered in Australia)<br>
-            <strong>Location:</strong> Adelaide, South Australia, Australia<br>
+            <strong>Support:</strong> <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a> (replies within 1–2 business days)<br>
             <strong>GitHub:</strong> <a href="https://github.com/arunomax" target="_blank" rel="noopener noreferrer">github.com/arunomax</a>
           </p>
         </div>
@@ -438,7 +473,7 @@
     </main>
 
     <footer>
-      <div>&copy; 2026 <span class="meta-strong">ArunoMax Labs</span> — Operated by Arun Kareer (ABN 79 261 375 532).</div>
+      <div>&copy; 2026 <span class="meta-strong">ArunoMax Labs</span> &middot; <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></div>
       <div>Digital web tools &amp; templates. Statement descriptor: ARUNOMAX LABS.</div>
     </footer>
   </div>
@@ -457,6 +492,49 @@
           });
         });
       });
+
+      const RATES = {
+        USD: { sym: '$', rate: 1, code: 'USD' },
+        AUD: { sym: 'A$', rate: 1.54, code: 'AUD' },
+        GBP: { sym: '£', rate: 0.79, code: 'GBP' },
+        EUR: { sym: '€', rate: 0.92, code: 'EUR' },
+        CAD: { sym: 'C$', rate: 1.39, code: 'CAD' },
+        NZD: { sym: 'NZ$', rate: 1.68, code: 'NZD' },
+        INR: { sym: '₹', rate: 84.5, code: 'INR' },
+        SGD: { sym: 'S$', rate: 1.34, code: 'SGD' },
+        JPY: { sym: '¥', rate: 152, code: 'JPY' }
+      };
+
+      const sel = document.getElementById('hubCurrencySelect');
+      const hint = document.getElementById('fxHint');
+      const priceEls = document.querySelectorAll('.js-price');
+
+      function applyCurrency(code) {
+        const cfg = RATES[code] || RATES.USD;
+        priceEls.forEach(function (el) {
+          const usd = Number(el.getAttribute('data-usd')) || 0;
+          const suffix = el.getAttribute('data-suffix') || '';
+          if (code === 'USD') {
+            el.textContent = '$' + usd + ' USD' + suffix;
+          } else {
+            const converted = Math.round(usd * cfg.rate);
+            el.textContent = '~' + cfg.sym + converted.toLocaleString('en-US') + ' ' + cfg.code + suffix;
+          }
+        });
+        hint.textContent = code === 'USD'
+          ? 'Prices shown in USD. Switch currency in the top-right corner for local estimates; checkout converts automatically.'
+          : 'Showing approximate ' + cfg.code + ' equivalents (billed from USD with automatic local-currency checkout).';
+        try { localStorage.setItem('amx_hub_currency', code); } catch (e) {}
+      }
+
+      sel.addEventListener('change', function () { applyCurrency(sel.value); });
+      try {
+        const saved = localStorage.getItem('amx_hub_currency');
+        if (saved && RATES[saved]) {
+          sel.value = saved;
+          applyCurrency(saved);
+        }
+      } catch (e) {}
     })();
   </script>
 </body>
