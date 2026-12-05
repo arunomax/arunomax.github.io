@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <title>RealMarginCalc — Multi-Platform Seller Profit & Reverse-Margin Calculator</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>RealMarginCalc</h1>
+        <p>True net profit &amp; reverse-margin pricing across Etsy, Amazon FBA, Shopify, TikTok Shop &amp; eBay — zero signup.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="segmented" role="group" aria-label="Calculation Mode">
+          <button type="button" id="btnForward" class="active">Forward Profit</button>
+          <button type="button" id="btnReverse">Reverse Margin</button>
+        </div>
+        <div class="currency-box">
+          <label for="currencySelect" class="hidden">Currency</label>
+          <select id="currencySelect" aria-label="Currency">
+            <option value="USD">USD ($)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+        <button type="button" id="openProBtn" class="btn btn-primary">Pro / Export</button>
+      </div>
+    </header>
+
+    <aside id="crossLinkBar" class="cross-link hidden" aria-label="Related tool"></aside>
+
+    <main class="main-grid">
+      <section class="panel" aria-label="Product Cost Inputs">
+        <h2>
+          <span>Product &amp; Ad Inputs</span>
+          <button type="button" id="resetSampleBtn" class="btn btn-ghost btn-sm">Reset Sample</button>
+        </h2>
+
+        <div class="field">
+          <label for="skuName">Product Name / SKU</label>
+          <input type="text" id="skuName" placeholder="e.g., Handmade Ceramic Mug">
+        </div>
+
+        <div class="field" id="sellingPriceField">
+          <label for="sellingPrice">Selling Price</label>
+          <input type="number" id="sellingPrice" min="0" step="0.01">
+        </div>
+
+        <div class="field hidden" id="targetMarginField">
+          <label for="targetMarginPct">Target Net Margin %</label>
+          <input type="number" id="targetMarginPct" min="0" max="95" step="0.5">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="cogs">Product COGS</label>
+            <input type="number" id="cogs" min="0" step="0.01">
+          </div>
+          <div class="field">
+            <label for="sellerShipping">Seller Shipping Cost</label>
+            <input type="number" id="sellerShipping" min="0" step="0.01">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="buyerShipping">Buyer-Paid Shipping</label>
+            <input type="number" id="buyerShipping" min="0" step="0.01">
+          </div>
+          <div class="field">
+            <label for="adSpend">Ad Spend / Unit</label>
+            <input type="number" id="adSpend" min="0" step="0.01">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="returnReservePct">Return Reserve % (refund drag)</label>
+          <input type="number" id="returnReservePct" min="0" max="50" step="0.5">
+        </div>
+
+        <div class="scenario-box">
+          <label class="toggle-line"><input type="checkbox" id="etsyShockToggle"> Etsy Offsite Ads shock: +15% fee (worst case)</label>
+          <label class="toggle-line"><input type="checkbox" id="oaFlipToggle"> Amazon OA Flip mode (buy cost + prep/inbound + cash ROI%)</label>
+          <div id="oaFlipFields" class="hidden">
+            <div class="field">
+              <label for="prepInboundFee">Prep / Inbound Fee per unit (Amazon only)</label>
+              <input type="number" id="prepInboundFee" min="0" step="0.05">
+            </div>
+            <div class="preset-chips" id="prepChips"></div>
+            <p class="p-sub">In OA mode, <strong>Product COGS</strong> is your buy cost. FBA fee is editable in the Amazon card's fee drawer.</p>
+            <button type="button" id="oaExampleBtn" class="btn btn-sm">Load OA example ($15 buy → $39 sale, sample)</button>
+          </div>
+        </div>
+
+        <div class="fx-pill hidden" id="fxRateRow">
+          <span>Static rate (editable): 1 USD =</span>
+          <input type="number" id="fxRateInput" min="0.01" step="0.01" aria-label="Custom FX Rate">
+        </div>
+
+        <div class="chip-row">
+          <button type="button" id="saveSkuBtn" class="btn">Save SKU (Pro)</button>
+          <button type="button" id="exportCsvBtn" class="btn">Export CSV (Pro)</button>
+        </div>
+
+        <div class="saved-skus">
+          <h3>Saved SKUs <span id="skuLimitBadge" class="p-sub"></span></h3>
+          <div id="skuList" class="sku-list"></div>
+        </div>
+      </section>
+
+      <section>
+        <div id="cardsGrid" class="cards-grid" aria-live="polite"></div>
+
+        <div class="upsell-bar">
+          <div>
+            <strong>Save Unlimited SKUs &amp; Export Pricing Sheets</strong>
+            <p>Unlock multi-SKU local portfolios, 1-click CSV export, and the Seller Pricing Sheet bundle ($49 AUD Lifetime or $19 AUD/mo).</p>
+          </div>
+          <button type="button" id="upsellOpenBtn" class="btn btn-primary">Unlock Pro</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>RealMarginCalc — Calculations run 100% locally in your browser. Baseline fee schedules checked Nov 2026; verify exact category fees on your seller statement.</span>
+      <span>Operated by Arun Kareer / ArunoMax Labs · ABN 79 261 375 532 · <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="proModalTitle">Unlock RealMarginCalc Pro</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div class="plan-box">
+        <h4>Lifetime Pro + Seller Pricing Bundle — $49 AUD one-time</h4>
+        <p>Unlimited local saved SKUs, 1-click CSV export, and downloadable Seller Pricing Sheet templates.</p>
+        <div class="plan-actions">
+          <button type="button" id="stripeLifetimeBtn" class="btn btn-primary">Pay with Stripe ($49 AUD)</button>
+          <button type="button" id="paypalLifetimeBtn" class="btn">Pay with PayPal</button>
+        </div>
+      </div>
+
+      <div class="plan-box">
+        <h4>Pro Monthly — $19 AUD / month</h4>
+        <p>Full portfolio saves &amp; CSV exports with flexible monthly billing.</p>
+        <div class="plan-actions">
+          <button type="button" id="stripeMonthlyBtn" class="btn">Stripe ($19 AUD/mo)</button>
+          <button type="button" id="paypalMonthlyBtn" class="btn">PayPal</button>
+        </div>
+      </div>
+
+      <div id="proBundleLinks" class="plan-box hidden">
+        <h4>Pro Bundle Assets (Unlocked)</h4>
+        <div class="plan-actions">
+          <a href="./assets/realmargincalc-seller-pricing-template.csv" download class="btn btn-primary">Download CSV Pricing Template</a>
+          <button type="button" id="notionBundleBtn" class="btn">Open Notion Sheet (Placeholder)</button>
+        </div>
+      </div>
+
+      <div class="unlock-row">
+        <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
+        <button type="button" id="applyUnlockBtn" class="btn btn-primary">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
