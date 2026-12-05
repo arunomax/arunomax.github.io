@@ -3,15 +3,27 @@ export const CURRENCIES = {
   AUD: { symbol: "A$", code: "AUD", label: "AUD (A$)" },
   GBP: { symbol: "£", code: "GBP", label: "GBP (£)" },
   EUR: { symbol: "€", code: "EUR", label: "EUR (€)" },
+  CAD: { symbol: "C$", code: "CAD", label: "CAD (C$)" },
+  NZD: { symbol: "NZ$", code: "NZD", label: "NZD (NZ$)" },
+  INR: { symbol: "₹", code: "INR", label: "INR (₹)" },
+  SGD: { symbol: "S$", code: "SGD", label: "SGD (S$)" },
+  JPY: { symbol: "¥", code: "JPY", label: "JPY (¥)" },
 };
 
+// Static v1 reference FX rates (1 USD = X currency). Editable by user in UI.
 export const DEFAULT_FX_RATES = {
   USD: 1.0,
   AUD: 1.54,
   GBP: 0.79,
   EUR: 0.92,
+  CAD: 1.39,
+  NZD: 1.68,
+  INR: 84.5,
+  SGD: 1.34,
+  JPY: 152.0,
 };
 
+// Baseline USD-denominated platform fee schedules (verified Nov 2026)
 export const PLATFORM_PRESETS = {
   etsy: {
     id: "etsy",

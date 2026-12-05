@@ -130,6 +130,44 @@ select:focus, input:focus {
 
 .btn-primary:hover { background: var(--accent); }
 
+.btn-pro {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: #1c1004;
+  border-color: #f59e0b;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+}
+
+.btn-pro:hover {
+  background: linear-gradient(135deg, #fbbf24, #fb923c);
+  border-color: #fbbf24;
+}
+
+.plan-featured {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--bg));
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.plan-head h4 { margin: 0; }
+
+.badge-pro {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+.pay-methods-note {
+  margin: 8px 0 0 !important;
+  font-size: 0.74rem !important;
+  color: var(--muted);
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--muted);

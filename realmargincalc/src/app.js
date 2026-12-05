@@ -23,7 +23,7 @@ let state = {
 
 function sanitizeSavedSku(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const allowedCurrencies = ["USD", "AUD", "GBP", "EUR"];
+  const allowedCurrencies = ["USD", "AUD", "GBP", "EUR", "CAD", "NZD", "INR", "SGD", "JPY"];
   const num = (v, fallback, min = 0, max = 1e7) => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
@@ -342,7 +342,7 @@ function updateProBadge() {
     proBtn.textContent = "Pro Unlocked ✓";
     bundleLinks.classList.remove("hidden");
   } else {
-    proBtn.textContent = "Pro / Export";
+    proBtn.textContent = "★ Pro / Export";
     bundleLinks.classList.add("hidden");
   }
 }
@@ -560,25 +560,32 @@ function bindEvents() {
   document.getElementById("stripeMonthlyBtn").addEventListener("click", () =>
     handleCheckoutClick(CHECKOUT_CONFIG.plans.monthly.stripePaymentLink, CHECKOUT_CONFIG.plans.monthly.label)
   );
-  document.getElementById("paypalMonthlyBtn").addEventListener("click", () =>
-    handleCheckoutClick(CHECKOUT_CONFIG.plans.monthly.paypalLink, CHECKOUT_CONFIG.plans.monthly.label)
-  );
   document.getElementById("stripeLifetimeBtn").addEventListener("click", () =>
     handleCheckoutClick(CHECKOUT_CONFIG.plans.lifetime.stripePaymentLink, CHECKOUT_CONFIG.plans.lifetime.label)
   );
-  document.getElementById("paypalLifetimeBtn").addEventListener("click", () =>
-    handleCheckoutClick(CHECKOUT_CONFIG.plans.lifetime.paypalLink, CHECKOUT_CONFIG.plans.lifetime.label)
-  );
-  document.getElementById("notionBundleBtn").addEventListener("click", () =>
-    handleCheckoutClick(CHECKOUT_CONFIG.bundleAssets.notionTemplateUrl, "Notion Seller Pricing Sheet")
-  );
 
-  document.getElementById("applyUnlockBtn").addEventListener("click", () => {
-    const code = document.getElementById("unlockCodeInput").value.trim();
+  async function sha256Hex(text) {
+    if (!window.crypto || !window.crypto.subtle) return null;
+    const data = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  document.getElementById("applyUnlockBtn").addEventListener("click", async () => {
+    const rawCode = document.getElementById("unlockCodeInput").value.trim();
+    const normalized = rawCode.toUpperCase();
     const isLocalDev =
       window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1";
-    if (isLocalDev && code === CHECKOUT_CONFIG.devUnlockCode) {
+    const enteredHash = normalized ? await sha256Hex(normalized) : null;
+    const isLiveCodeValid =
+      Boolean(CHECKOUT_CONFIG.proUnlockCodeHash) &&
+      enteredHash === CHECKOUT_CONFIG.proUnlockCodeHash;
+    const isDevCodeValid = isLocalDev && rawCode === CHECKOUT_CONFIG.devUnlockCode;
+
+    if (isLiveCodeValid || isDevCodeValid) {
       state.proUnlocked = true;
       try {
         localStorage.setItem(STORAGE_PRO_KEY, "true");
@@ -588,9 +595,11 @@ function bindEvents() {
       updateProBadge();
       renderSavedSkus();
       closeProModal();
-      showToast("Pro unlocked locally. Unlimited SKUs, CSV export, and template downloads enabled.");
+      showToast("Pro unlocked! Unlimited SKUs, CSV export, and template downloads enabled.");
+    } else if (normalized && !enteredHash) {
+      showToast("Please open the live HTTPS site to verify your Pro unlock code.");
     } else {
-      showToast("Invalid unlock code.");
+      showToast("Invalid unlock code. Check your post-checkout confirmation message.");
     }
   });
 }

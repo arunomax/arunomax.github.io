@@ -26,9 +26,14 @@
             <option value="AUD">AUD (A$)</option>
             <option value="GBP">GBP (£)</option>
             <option value="EUR">EUR (€)</option>
+            <option value="CAD">CAD (C$)</option>
+            <option value="NZD">NZD (NZ$)</option>
+            <option value="INR">INR (₹)</option>
+            <option value="SGD">SGD (S$)</option>
+            <option value="JPY">JPY (¥)</option>
           </select>
         </div>
-        <button type="button" id="openProBtn" class="btn btn-primary">Pro / Export</button>
+        <button type="button" id="openProBtn" class="btn btn-pro">★ Pro / Export</button>
       </div>
     </header>
 
@@ -121,7 +126,7 @@
             <strong>Save Unlimited SKUs &amp; Export Pricing Sheets</strong>
             <p>Unlock multi-SKU local portfolios, 1-click CSV export, and the Seller Pricing Sheet bundle ($49 AUD Lifetime or $19 AUD/mo).</p>
           </div>
-          <button type="button" id="upsellOpenBtn" class="btn btn-primary">Unlock Pro</button>
+          <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
         </div>
       </section>
     </main>
@@ -139,35 +144,37 @@
         <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
       </div>
 
-      <div class="plan-box">
-        <h4>Lifetime Pro + Seller Pricing Bundle — $49 AUD one-time</h4>
+      <div class="plan-box plan-featured">
+        <div class="plan-head">
+          <h4>Lifetime Pro + Seller Pricing Bundle — A$49 one-time</h4>
+          <span class="badge badge-pro">Best Value</span>
+        </div>
         <p>Unlimited local saved SKUs, 1-click CSV export, and downloadable Seller Pricing Sheet templates.</p>
         <div class="plan-actions">
-          <button type="button" id="stripeLifetimeBtn" class="btn btn-primary">Pay with Stripe ($49 AUD)</button>
-          <button type="button" id="paypalLifetimeBtn" class="btn">Pay with PayPal</button>
+          <button type="button" id="stripeLifetimeBtn" class="btn btn-pro">Unlock Lifetime Pro — A$49</button>
         </div>
+        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Afterpay · Klarna · Zip · 14-day guarantee</p>
       </div>
 
       <div class="plan-box">
-        <h4>Pro Monthly — $19 AUD / month</h4>
+        <h4>Pro Monthly — A$19 / month</h4>
         <p>Full portfolio saves &amp; CSV exports with flexible monthly billing.</p>
         <div class="plan-actions">
-          <button type="button" id="stripeMonthlyBtn" class="btn">Stripe ($19 AUD/mo)</button>
-          <button type="button" id="paypalMonthlyBtn" class="btn">PayPal</button>
+          <button type="button" id="stripeMonthlyBtn" class="btn">Start Pro Monthly — A$19/mo</button>
         </div>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link</p>
       </div>
 
       <div id="proBundleLinks" class="plan-box hidden">
         <h4>Pro Bundle Assets (Unlocked)</h4>
         <div class="plan-actions">
-          <a href="./assets/realmargincalc-seller-pricing-template.csv" download class="btn btn-primary">Download CSV Pricing Template</a>
-          <button type="button" id="notionBundleBtn" class="btn">Open Notion Sheet (Placeholder)</button>
+          <a href="./assets/realmargincalc-seller-pricing-template.csv" download class="btn btn-pro">Download CSV Pricing Template</a>
         </div>
       </div>
 
       <div class="unlock-row">
         <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
-        <button type="button" id="applyUnlockBtn" class="btn btn-primary">Unlock</button>
+        <button type="button" id="applyUnlockBtn" class="btn btn-pro">Unlock</button>
       </div>
     </div>
   </div>
