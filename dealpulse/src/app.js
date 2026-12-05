@@ -15,7 +15,7 @@ function createSampleProposal() {
     primaryCtaLabel: "Approve & Pay 50% Deposit",
     primaryCtaUrl: "https://cal.com/",
     secondaryCtaLabel: "Ask a Question",
-    secondaryCtaUrl: "mailto:arunomax@gmail.com?subject=Question%20about%20Q2%20Proposal",
+    secondaryCtaUrl: "mailto:support@arunomaxlabs.com?subject=Question%20about%20Q2%20Proposal",
     slides: [
       {
         id: "s1",
@@ -543,7 +543,7 @@ function buildStandaloneHtml(prop) {
       : "";
   const poweredHtml = isPro
     ? ""
-    : `<div class="powered">Delivered via DealPulse · arunomax.github.io/dealpulse</div>`;
+    : `<div class="powered">Delivered via DealPulse · arunomaxlabs.com/dealpulse</div>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -684,7 +684,7 @@ function wireEvents() {
       primaryCtaLabel: "Approve Quote",
       primaryCtaUrl: "https://cal.com/",
       secondaryCtaLabel: "Ask a Question",
-      secondaryCtaUrl: "mailto:arunomax@gmail.com",
+      secondaryCtaUrl: "mailto:support@arunomaxlabs.com",
       slides: [
         {
           id: `s-${Date.now()}-1`,
