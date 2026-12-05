@@ -1,0 +1,13 @@
+Item,Formula_Note,Global_USD_Baseline
+Desired_Annual_Take_Home,Target post-tax post-reserve net income,80000
+Monthly_Overhead,Software + insurance + equipment x 12,400
+Effective_Tax_Pct,Starting planning estimate (verify with accountant),25%
+Retirement_Reserve_Pct,Self-funded retirement or safety set-aside,10%
+Work_Weeks_Per_Year,52 minus leave & holiday weeks,48
+Work_Hours_Per_Week,Total weekly studio hours,40
+Non_Billable_Pct,Admin + quoting + invoicing share,35%
+Billable_Hours_Per_Year,Work_Weeks * Hours_Per_Week * (1 - Non_Billable),1248
+Required_Annual_Gross,Take_Home / (1 - Tax - Reserve) + Annual_Overhead,127876.92
+True_Hourly_Rate,Required_Annual_Gross / Billable_Hours,102.47
+Day_Rate_8h,True_Hourly_Rate * 8,819.72
+Project_Rate_20h,True_Hourly_Rate * 20,2049.31
