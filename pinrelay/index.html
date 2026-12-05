@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+  <title>PinRelay — Visual Website Feedback, Design Markup &amp; AI Fix-Prompt Tool</title>
+  <meta name="description" content="Drop numbered visual feedback pins on any screenshot or mockup, export annotated PNGs or zero-login client review HTML, and copy 1-click AI fix prompts for Cursor and Claude Code.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" class="back-link">&larr; ArunoMax Labs</a>
+        <h1>PinRelay</h1>
+        <p>Drop numbered visual feedback pins on any screenshot, export client sign-off HTML, and copy 1-click AI fix prompts — zero signup.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="board-switcher" aria-label="Board selector">
+          <select id="boardSelect" aria-label="Select feedback board"></select>
+          <button type="button" id="newBoardBtn" class="btn btn-sm">+ New Board</button>
+          <button type="button" id="deleteBoardBtn" class="btn btn-ghost btn-sm" title="Delete current board">Delete</button>
+        </div>
+        <button type="button" id="openProBtn" class="btn btn-pro">★ Pro / Export</button>
+      </div>
+    </header>
+
+    <section class="action-strip" aria-label="Board actions">
+      <div class="action-group">
+        <input type="text" id="boardNameInput" class="board-name-input" aria-label="Board name" placeholder="Board name">
+        <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+        <button type="button" id="uploadImageBtn" class="btn">Upload Image</button>
+        <button type="button" id="resetSampleBtn" class="btn btn-ghost btn-sm">Reset Sample</button>
+      </div>
+      <div class="action-group">
+        <button type="button" id="copyPromptBtn" class="btn btn-primary">Copy AI Fix Prompt</button>
+        <button type="button" id="exportPngBtn" class="btn">Export Annotated PNG</button>
+        <button type="button" id="exportHtmlBtn" class="btn">Export Client Review HTML</button>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <section class="panel canvas-panel">
+        <div class="canvas-hint-bar">
+          <span><strong>Click anywhere</strong> to place a pin · <strong>Drag</strong> pins to move · <strong>Drop</strong> or <strong>Ctrl+V</strong> any screenshot</span>
+          <span id="boardMetaLabel"></span>
+        </div>
+
+        <div id="canvasStage" class="stage-wrap" aria-label="Interactive pin canvas">
+          <img id="boardImage" alt="Uploaded design mockup for visual feedback">
+          <div id="pinsLayer" class="pins-layer"></div>
+          <div class="drop-overlay">
+            <div class="drop-overlay-box">Drop PNG, JPG, or WebP screenshot to load onto this board</div>
+          </div>
+        </div>
+
+        <div class="prompt-preview-box">
+          <div class="prompt-preview-head">
+            <strong>AI Fix Prompt Preview (Cursor / Claude Code / Lovable / Bolt)</strong>
+            <span id="promptCapNote" class="pin-coords"></span>
+          </div>
+          <pre id="promptPreview"></pre>
+        </div>
+      </section>
+
+      <aside class="sidebar-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="pinsCountHeading">Pins (0)</h2>
+            <span id="boardQuotaBadge" class="pin-tag"></span>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter pins by status">
+            <button type="button" class="filter-pill active" data-filter="All">All</button>
+            <button type="button" class="filter-pill" data-filter="Open">Open</button>
+            <button type="button" class="filter-pill" data-filter="Approved">Approved ✓</button>
+          </div>
+
+          <div id="pinEditor" class="pin-editor hidden">
+            <div class="pin-editor-head">
+              <strong id="editorPinLabel">Pin #1</strong>
+              <span id="editorPinCoords" class="pin-coords"></span>
+            </div>
+
+            <div class="field">
+              <label for="pinTitleInput">Title</label>
+              <input type="text" id="pinTitleInput" placeholder="e.g. Tighten hero CTA contrast">
+            </div>
+
+            <div class="field">
+              <label for="pinNoteInput">Instructions / Note</label>
+              <textarea id="pinNoteInput" rows="3" placeholder="Exact change needed for client or AI coding agent..."></textarea>
+            </div>
+
+            <div class="field">
+              <label>Priority</label>
+              <div class="priority-row" role="group" aria-label="Pin priority">
+                <button type="button" class="prio-btn prio-Bug" data-priority="Bug">Bug</button>
+                <button type="button" class="prio-btn prio-Copy" data-priority="Copy">Copy</button>
+                <button type="button" class="prio-btn prio-Visual" data-priority="Visual">Visual</button>
+              </div>
+            </div>
+
+            <div class="editor-actions">
+              <button type="button" id="toggleApproveBtn" class="btn btn-good">Approve ✓</button>
+              <button type="button" id="deletePinBtn" class="btn btn-danger">Delete Pin</button>
+            </div>
+          </div>
+
+          <div id="pinList" class="pin-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="upsell-bar" id="upsellBar">
+      <div>
+        <strong>Unlock Unlimited Boards, Unbranded PNGs &amp; Client Sign-Off Packs</strong>
+        <p>Free stores up to 3 local boards &amp; 5-pin AI prompts. Upgrade once with Launch Pass ($59 USD) or Solo Pro ($15 USD/mo).</p>
+      </div>
+      <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
+    </section>
+
+    <footer class="footer">
+      <span>PinRelay — 100% browser-local visual feedback &amp; AI fix-prompt markup.</span>
+      <span>Operated by Arun Kareer / ArunoMax Labs · ABN 79 261 375 532 · <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="proModalTitle">Unlock PinRelay Pro</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div class="plan-box plan-featured">
+        <div class="plan-head">
+          <h4>Launch Pass — $59 USD one-time</h4>
+          <span class="badge-pro">Best Value</span>
+        </div>
+        <p class="plan-desc">Pay once for unlimited local boards, full unlimited-pin AI Fix Prompts, clean unbranded PNG exports, and standalone Client Review HTML packs.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutLaunchPassBtn" class="btn btn-pro">Unlock Launch Pass — $59 USD</button>
+        </div>
+        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
+      </div>
+
+      <div class="plan-box">
+        <div class="plan-head">
+          <h4>Solo Pro — $15 USD / month</h4>
+        </div>
+        <p class="plan-desc">All PinRelay Pro features — unlimited boards, unbranded PNG &amp; HTML client packs, and unlimited AI prompts — with flexible monthly billing.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutSoloProBtn" class="btn">Start Solo Pro — $15 USD/mo</button>
+        </div>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
+      </div>
+
+      <div id="proUnlockedBox" class="plan-box hidden">
+        <h4>PinRelay Pro Active ✓</h4>
+        <p class="plan-desc">Unlimited local boards, unbranded Annotated PNG exports, unlimited-pin AI Fix Prompts, and standalone Client Review HTML packs are enabled.</p>
+      </div>
+
+      <div class="unlock-row">
+        <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
+        <button type="button" id="applyUnlockBtn" class="btn btn-pro">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
