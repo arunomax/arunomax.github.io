@@ -3,22 +3,19 @@ export const CHECKOUT_CONFIG = {
   plans: {
     monthly: {
       label: "Pro Monthly",
-      priceDisplay: "$19 AUD / month",
-      // LIVE Stripe Payment Link
-      stripePaymentLink: "https://buy.stripe.com/28E8wQ1nc00U7Lx6mXejK00",
-      paypalLink: "https://www.paypal.com/PLACEHOLDER_MONTHLY_19AUD",
+      priceDisplay: "$18 USD / month",
+      // LIVE Stripe Payment Link (USD)
+      stripePaymentLink: "https://buy.stripe.com/8x2bJ22rgaFyd5R12DejK05",
     },
     lifetime: {
       label: "Lifetime Pro + Seller Pricing Bundle",
-      priceDisplay: "$49 AUD one-time",
-      // LIVE Stripe Payment Link
-      stripePaymentLink: "https://buy.stripe.com/4gM8wQ0j8cNG5Dp4ePejK01",
-      paypalLink: "https://www.paypal.com/PLACEHOLDER_LIFETIME_49AUD",
+      priceDisplay: "$48 USD one-time",
+      // LIVE Stripe Payment Link (USD)
+      stripePaymentLink: "https://buy.stripe.com/9B64gAfe25le8PB7r1ejK06",
     },
   },
   bundleAssets: {
     csvTemplatePath: "./assets/realmargincalc-seller-pricing-template.csv",
-    notionTemplateUrl: "https://notion.so/PLACEHOLDER_SELLER_PRICING_SHEET",
   },
   devUnlockCode: "REALMARGIN-PRO-TEST", // Localhost-only (gated in app.js)
   // SHA-256 hash of production post-purchase unlock code (shown on Stripe confirmation screen)
