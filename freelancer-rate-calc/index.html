@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <title>Freelancer Rate Calc — Global Freelance Hourly &amp; Project Rate Calculator</title>
+  <meta name="description" content="Calculate your true sustainable freelance hourly, day, and project rates globally — factoring non-billable hours, taxes, retirement reserves, and overhead.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" class="back-link">&larr; ArunoMax Labs</a>
+        <h1>Freelancer Rate Calc</h1>
+        <p>Work backwards from your desired take-home income — factoring non-billable hours, tax reserves, retirement &amp; overhead.</p>
+      </div>
+      <div class="controls-bar">
+        <select id="regionSelect" aria-label="Region Tax Preset">
+          <option value="GLOBAL">Global Baseline</option>
+          <option value="US">United States</option>
+          <option value="UK">United Kingdom</option>
+          <option value="EU">Europe</option>
+          <option value="AU">Australia</option>
+          <option value="CA">Canada</option>
+          <option value="IN">India</option>
+        </select>
+        <select id="currencySelect" aria-label="Currency">
+          <option value="USD">USD ($)</option>
+          <option value="AUD">AUD (A$)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="CAD">CAD (C$)</option>
+          <option value="NZD">NZD (NZ$)</option>
+          <option value="INR">INR (₹)</option>
+          <option value="SGD">SGD (S$)</option>
+          <option value="JPY">JPY (¥)</option>
+        </select>
+        <button type="button" id="openProBtn" class="btn btn-pro">★ Pro / Export</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel" aria-label="Rate Inputs">
+        <h2>
+          <span>Income &amp; Time Inputs</span>
+          <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">Reset Defaults</button>
+        </h2>
+
+        <div class="field">
+          <label for="scenarioName">Scenario Label</label>
+          <input type="text" id="scenarioName" placeholder="e.g., Senior Designer Retainer Target">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="desiredTakeHome">Desired Annual Take-Home</label>
+            <input type="number" id="desiredTakeHome" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label for="monthlyOverhead">Monthly Overhead (/mo)</label>
+            <input type="number" id="monthlyOverhead" min="0" step="25">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="hoursPerWeek">Work Hours / Week</label>
+            <input type="number" id="hoursPerWeek" min="0" max="120" step="1">
+          </div>
+          <div class="field">
+            <label for="leaveWeeks">Leave &amp; Holidays (Weeks/yr)</label>
+            <input type="number" id="leaveWeeks" min="0" max="52" step="1">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nonBillablePct">Non-Billable Time % (admin, sales, invoicing)</label>
+          <input type="range" id="nonBillableRange" min="0" max="85" step="1" aria-label="Non-billable slider">
+          <input type="number" id="nonBillablePct" min="0" max="95" step="1">
+        </div>
+
+        <div class="field">
+          <label for="taxPct">Effective Tax Reserve % (editable planning estimate)</label>
+          <input type="number" id="taxPct" min="0" max="95" step="0.5">
+          <small id="taxNote"></small>
+        </div>
+
+        <div class="field">
+          <label for="retirementPct">Retirement / Benefits Reserve %</label>
+          <input type="number" id="retirementPct" min="0" max="95" step="0.5">
+          <small id="retirementNote"></small>
+        </div>
+
+        <div class="field">
+          <label for="projectHours">Estimated Project Hours</label>
+          <input type="number" id="projectHours" min="1" step="1">
+        </div>
+
+        <div class="saved-list">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:0.84rem;">Saved Scenarios</strong>
+            <span id="scenarioLimitBadge" class="stat-sub"></span>
+          </div>
+          <div id="savedScenariosList"></div>
+        </div>
+      </section>
+
+      <section>
+        <div id="errorBanner" class="alert-banner alert-err hidden" role="alert"></div>
+        <div id="gstBanner" class="alert-banner alert-warn hidden"></div>
+
+        <div id="resultsWrap">
+          <div class="hero-cards">
+            <div class="stat-card primary">
+              <div class="stat-label">True Sustainable Hourly Rate</div>
+              <div id="trueHourlyVal" class="stat-val"></div>
+              <div id="billableMeta" class="stat-sub"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Day Rate (8h)</div>
+              <div id="dayRateVal" class="stat-val"></div>
+              <div class="stat-sub">Excludes sales tax / VAT / GST</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Project Rate</div>
+              <div id="projectRateVal" class="stat-val"></div>
+              <div id="projectHoursMeta" class="stat-sub"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Required Annual Gross</div>
+              <div id="annualGrossVal" class="stat-val"></div>
+              <div class="stat-sub">Covers tax, reserve &amp; overhead</div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="copySummaryBtn" class="btn">Copy Summary</button>
+            <button type="button" id="saveScenarioBtn" class="btn">Save Scenario (Pro)</button>
+            <button type="button" id="exportCsvBtn" class="btn">Export Rate Card CSV (Pro)</button>
+          </div>
+
+          <div class="trap-card">
+            <h3>The "Naive 2,080h Trap" vs. Your True Rate</h3>
+            <div class="trap-grid">
+              <div class="trap-box bad">
+                <div class="stat-label">Naive Target / 2,080h Rate</div>
+                <div id="naiveRateVal" class="stat-val" style="font-size:1.25rem;color:var(--bad);"></div>
+                <div class="stat-sub">Ignores leave, non-billable time &amp; overhead</div>
+              </div>
+              <div class="trap-box good">
+                <div class="stat-label">True Sustainable Rate</div>
+                <div id="trueCompareVal" class="stat-val" style="font-size:1.25rem;color:var(--good);"></div>
+                <div id="gapMeta" class="stat-sub"></div>
+              </div>
+            </div>
+
+            <div class="bar-group">
+              <div class="bar-row">
+                <div class="bar-meta"><span>Naive 2,080h Rate</span><strong id="naiveBarLabel"></strong></div>
+                <div class="bar-track"><div id="naiveBarFill" class="bar-fill fill-bad"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>True Sustainable Rate</span><strong id="trueBarLabel"></strong></div>
+                <div class="bar-track"><div id="trueBarFill" class="bar-fill fill-good"></div></div>
+              </div>
+            </div>
+
+            <h4 style="margin:12px 0 4px;font-size:0.9rem;">Annual Revenue Breakdown</h4>
+            <div class="stacked-bar">
+              <div id="segNet" class="seg-net"></div>
+              <div id="segTax" class="seg-tax"></div>
+              <div id="segRet" class="seg-ret"></div>
+              <div id="segOvh" class="seg-ovh"></div>
+            </div>
+            <div class="legend">
+              <span><i class="dot" style="background:var(--good)"></i><span id="legNet"></span></span>
+              <span><i class="dot" style="background:var(--warn)"></i><span id="legTax"></span></span>
+              <span><i class="dot" style="background:var(--accent)"></i><span id="legRet"></span></span>
+              <span><i class="dot" style="background:var(--purple)"></i><span id="legOvh"></span></span>
+            </div>
+
+            <div id="realityBox" class="reality-box"></div>
+          </div>
+
+          <div class="upsell-bar">
+            <div>
+              <strong>Save Unlimited Client Scenarios &amp; Download Quoting Templates</strong>
+              <p>Unlock unlimited scenarios, CSV rate-card export, plus Proposal, Invoice &amp; Rate Planner templates ($24 USD one-time).</p>
+            </div>
+            <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro Bundle</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Planning estimate only — not personal tax or financial advice. Calculations run 100% locally in your browser.</span>
+      <span>Operated by Arun Kareer / ArunoMax Labs · ABN 79 261 375 532 · <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="proTitle" style="margin:0;">Unlock Freelancer Rate Calc Pro</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div class="plan-box plan-featured">
+        <div class="plan-head">
+          <strong>Freelancer Rate &amp; Quoting Pro Bundle — $24 USD one-time</strong>
+          <span class="badge-pro">One-Time</span>
+        </div>
+        <div class="stat-sub">Includes unlimited local saved scenarios, 1-click CSV rate-card export, Rate-Setting Planner CSV, Client Proposal Template, and Invoice Template.</div>
+        <div class="plan-actions">
+          <button type="button" id="checkoutProBtn" class="btn btn-pro">Unlock Pro Bundle — $24 USD</button>
+        </div>
+        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
+      </div>
+
+      <div id="proBundleAssets" class="plan-box hidden">
+        <strong>Pro Bundle Downloads (Unlocked)</strong>
+        <div class="plan-actions">
+          <a href="./assets/freelancer-rate-planner-template.csv" download class="btn btn-pro">Rate Planner CSV</a>
+          <a href="./assets/client-proposal-template.md" download class="btn">Proposal Template (.md)</a>
+          <a href="./assets/freelancer-invoice-template.html" download class="btn">Invoice Template (.html)</a>
+        </div>
+      </div>
+
+      <div class="unlock-row">
+        <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
+        <button type="button" id="applyUnlockBtn" class="btn btn-pro">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

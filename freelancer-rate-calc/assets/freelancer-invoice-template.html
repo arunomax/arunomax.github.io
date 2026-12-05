@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Freelancer Invoice Template</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; color: #111; }
+    header { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+    th, td { border-bottom: 1px solid #ddd; padding: 10px 6px; text-align: left; }
+    .right { text-align: right; }
+    .total { font-weight: 700; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h2>INVOICE</h2>
+      <p><strong>From:</strong> [Your Legal / Business Name]<br>Tax ID / EIN / VAT / ABN: [Optional]</p>
+    </div>
+    <div class="right">
+      <p><strong>Invoice #:</strong> INV-001<br><strong>Date:</strong> [YYYY-MM-DD]<br><strong>Due:</strong> [Net 14 Days]</p>
+    </div>
+  </header>
+  <p><strong>Bill To:</strong> [Client Name &amp; Address]</p>
+  <table>
+    <thead>
+      <tr><th>Description</th><th class="right">Hours / Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>[Project Deliverable / Milestone]</td><td class="right">20</td><td class="right">$102.47</td><td class="right">$2,049.40</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3" class="right total">Total Due (USD)</td><td class="right total">$2,049.40</td></tr>
+    </tfoot>
+  </table>
+  <p><strong>Payment Details:</strong> Bank / Routing / IBAN / BSB / Payment Link [Insert Details] | Reference: INV-001</p>
+</body>
+</html>
