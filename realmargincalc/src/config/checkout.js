@@ -21,6 +21,8 @@ export const CHECKOUT_CONFIG = {
     notionTemplateUrl: "https://notion.so/PLACEHOLDER_SELLER_PRICING_SHEET",
   },
   devUnlockCode: "REALMARGIN-PRO-TEST", // Localhost-only (gated in app.js)
+  // SHA-256 hash of production post-purchase unlock code (shown on Stripe confirmation screen)
+  proUnlockCodeHash: "20a0cd483fb6bb4dbe39a46520cb276946e1b60c9d4233898638730fd058d529",
   crossLink: {
     enabled: false,
     url: "../listing-studio/index.html",
