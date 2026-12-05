@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <title>ListingStudio — Marketplace SEO, Tag Validator &amp; SERP Previewer</title>
+  <meta name="description" content="Audit product titles, mobile truncation, tags, and policy compliance across Etsy, Amazon, Shopify, and TikTok Shop — 100% browser-local with zero signup.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" class="back-link">&larr; ArunoMax Labs</a>
+        <h1>ListingStudio</h1>
+        <p>Live Google &amp; marketplace title truncation previewer, tag deduplicator, and SEO listing scorer — zero signup.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="segmented" role="group" aria-label="Target Platform">
+          <button type="button" data-platform="etsy" class="active">Etsy</button>
+          <button type="button" data-platform="amazon">Amazon</button>
+          <button type="button" data-platform="shopify">Shopify SEO</button>
+          <button type="button" data-platform="tiktok">TikTok Shop</button>
+        </div>
+        <button type="button" id="openProBtn" class="btn btn-pro">★ Pro / Export</button>
+      </div>
+    </header>
+
+    <aside id="crossLinkBar" class="cross-link hidden" aria-label="Related tool"></aside>
+
+    <main class="grid">
+      <section class="panel">
+        <h2>
+          <span>Listing Copy &amp; Tags</span>
+          <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">Reset Sample</button>
+        </h2>
+
+        <div class="field">
+          <label for="titleInput"><span>Product Title</span><span id="titleCounter"></span></label>
+          <input type="text" id="titleInput">
+        </div>
+
+        <div class="field">
+          <label for="priceInput">Display Price (for mobile card preview)</label>
+          <input type="text" id="priceInput">
+        </div>
+
+        <div class="field">
+          <label for="tagsInput"><span>Comma-Separated Tags</span><span id="tagCounter"></span></label>
+          <textarea id="tagsInput" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="bulletsInput">Feature Bullets (one per line)</label>
+          <textarea id="bulletsInput" rows="4"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="descInput">Product Description</label>
+          <textarea id="descInput" rows="5"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="dedupeTagsBtn" class="btn">Deduplicate &amp; Trim Tags</button>
+          <button type="button" id="copyTagsBtn" class="btn">Copy Clean Tags</button>
+          <button type="button" id="exportCsvBtn" class="btn">Export Listing CSV (Pro)</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="panel">
+          <div class="score-row">
+            <div id="scoreRing" class="score-ring">0</div>
+            <div>
+              <strong id="scoreHeadline">Listing Score</strong>
+              <div id="scoreMeta" class="serp-url" style="color:var(--muted);"></div>
+              <div id="platformTip" class="serp-url" style="color:var(--accent);margin-top:4px;"></div>
+            </div>
+          </div>
+
+          <h3 style="margin:0 0 6px;font-size:0.9rem;">Desktop Google / Search Snippet Preview</h3>
+          <div class="serp-box">
+            <div id="serpUrl" class="serp-url"></div>
+            <div id="serpTitle" class="serp-title"></div>
+            <div id="serpDesc" class="serp-desc"></div>
+          </div>
+
+          <h3 style="margin:12px 0 6px;font-size:0.9rem;">Mobile Feed Card Truncation Preview</h3>
+          <div class="mobile-card">
+            <div id="mobileTitle" class="mobile-title"></div>
+            <div id="mobilePrice" class="serp-url" style="color:var(--good);"></div>
+          </div>
+
+          <h3 style="margin:12px 0 4px;font-size:0.9rem;">Validated Tags</h3>
+          <div id="tagPills" class="tag-pills"></div>
+
+          <div id="checksList" class="checks-list"></div>
+        </div>
+
+        <div class="upsell-bar">
+          <div>
+            <strong>Export Clean Listing CSVs &amp; Download the Seller Launch Pack</strong>
+            <p>Unlock 1-click CSV exports, the Bulk Listing Template CSV, and the 7-Image Shot-List &amp; Audit Checklist ($48 USD one-time or $18 USD/mo).</p>
+          </div>
+          <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>ListingStudio — 100% browser-local SEO &amp; tag auditing.</span>
+      <span>Operated by Arun Kareer / ArunoMax Labs · ABN 79 261 375 532 · <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="proModalTitle">Unlock ListingStudio Pro</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div class="plan-box plan-featured">
+        <div class="plan-head">
+          <h4>One-Time Pro + Listing Launch Pack — $48 USD one-time</h4>
+          <span class="badge-pro">Best Value</span>
+        </div>
+        <p class="plan-desc">Unlock 1-click clean CSV listing exports, Bulk Listing Template CSV, and our downloadable Product Shot-List &amp; Listing Audit Checklist.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutOneTimeBtn" class="btn btn-pro">Unlock One-Time Pro — $48 USD</button>
+        </div>
+        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
+      </div>
+
+      <div class="plan-box">
+        <div class="plan-head">
+          <h4>Pro Monthly — $18 USD / month</h4>
+        </div>
+        <p class="plan-desc">Full CSV listing exports and downloadable Seller Launch Pack with flexible monthly billing.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutMonthlyBtn" class="btn">Start Pro Monthly — $18 USD/mo</button>
+        </div>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
+      </div>
+
+      <div id="proAssets" class="plan-box hidden">
+        <h4>Pro Launch Pack Downloads (Unlocked)</h4>
+        <div class="plan-actions">
+          <a href="./assets/listing-audit-checklist.md" download class="btn btn-pro">Shot-List &amp; Audit Pack (.md)</a>
+          <a href="./assets/marketplace-listing-template.csv" download class="btn">Bulk Listing Template (.csv)</a>
+        </div>
+      </div>
+
+      <div class="unlock-row">
+        <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
+        <button type="button" id="applyUnlockBtn" class="btn btn-pro">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
