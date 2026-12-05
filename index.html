@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArunoMax Labs — Web Tools for E-Commerce Sellers &amp; Freelancers</title>
+  <meta name="description" content="ArunoMax Labs builds fast, browser-local calculator and productivity web tools for e-commerce sellers and Australian freelancers.">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223d;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --ok: #34d399;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.16), transparent 42%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b1020;
+      font-size: 0.95rem;
+    }
+    nav { display: flex; gap: 20px; font-size: 0.94rem; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--text); }
+    .hero { padding: 54px 0 40px; }
+    .pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      max-width: 720px;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 660px;
+    }
+    section { margin-top: 44px; }
+    h2 {
+      font-size: 1.35rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.featured {
+      border-color: rgba(99, 102, 241, 0.55);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.11), var(--surface));
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+    }
+    .badge.soon {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+    .card h3 { font-size: 1.12rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+    .price-list {
+      list-style: none;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+    .price-list strong { color: var(--text); }
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .policy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .policy-box h3 { font-size: 1rem; margin-bottom: 6px; }
+    .policy-box p { color: var(--muted); font-size: 0.9rem; }
+    footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: grid;
+      gap: 8px;
+    }
+    .meta-strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="logo">AM</span>
+        <span>ArunoMax Labs</span>
+      </div>
+      <nav aria-label="Primary navigation">
+        <a href="#products">Products</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#policies">Policies</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <span class="pill">Independent Digital Software Studio · Adelaide, Australia</span>
+        <h1>Fast, browser-local web tools for e-commerce sellers and freelancers.</h1>
+        <p>
+          ArunoMax Labs builds practical SaaS micro-tools, profit calculators, and downloadable spreadsheet
+          bundles designed to give solo sellers and freelancers instant clarity on real margins, fees, and pricing.
+        </p>
+      </div>
+
+      <section id="products">
+        <h2>Software Products</h2>
+        <div class="grid">
+          <article class="card featured">
+            <span class="badge">Flagship Release</span>
+            <h3>RealMarginCalc</h3>
+            <p>
+              Multi-platform net profit and reverse-margin calculator across Etsy (including 15% Offsite Ads shock),
+              Amazon FBA / OA flips, Shopify, TikTok Shop, and eBay — with multi-SKU portfolio saves and CSV export.
+            </p>
+            <ul class="price-list">
+              <li><strong>Free Core:</strong> $0 AUD — instant browser-local calculations</li>
+              <li><strong>Pro Monthly:</strong> $19 AUD / month — unlimited saved SKUs &amp; CSV export</li>
+              <li><strong>Lifetime Pro + Seller Pricing Bundle:</strong> $49 AUD one-time — lifetime Pro access &amp; downloadable templates</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="badge soon">In Development</span>
+            <h3>Freelancer Rate Calc (AU)</h3>
+            <p>
+              Reverse hourly and project rate calculator tailored for Australian sole traders, factoring in
+              Superannuation, Medicare levy, billable utilization, and the $75,000 GST threshold.
+            </p>
+            <ul class="price-list">
+              <li><strong>Free Core:</strong> $0 AUD</li>
+              <li><strong>Pro Template Bundle:</strong> $19–$24 AUD one-time</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="badge soon">In Development</span>
+            <h3>ListingStudio</h3>
+            <p>
+              Cross-platform product listing optimizer and policy-compliance checker built to help online sellers
+              format titles, tags, and photos cleanly without risking search rank.
+            </p>
+            <ul class="price-list">
+              <li><strong>Pro Monthly:</strong> $19 AUD / month</li>
+              <li><strong>One-Time License:</strong> $29 AUD one-time</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="pricing">
+        <h2>Billing &amp; Checkout Transparency</h2>
+        <div class="policy-box">
+          <p>
+            All paid upgrades and digital bundles are billed in Australian Dollars (AUD) and processed securely
+            through Stripe (supporting Apple Pay, Google Pay, Link, Visa, Mastercard, Amex, and Australian eftpos).
+            Prices for Australian customers include 10% GST. Charges appear on your bank or card statement as
+            <span class="meta-strong">ARUNOMAX LABS</span>.
+          </p>
+        </div>
+      </section>
+
+      <section id="policies">
+        <h2>Fulfillment, Refunds &amp; Privacy</h2>
+        <div class="policy-grid">
+          <div class="policy-box">
+            <h3>Instant Digital Delivery</h3>
+            <p>
+              All ArunoMax Labs products are digital web software and downloadable templates. Access is unlocked
+              immediately online after checkout — no physical goods are shipped.
+            </p>
+          </div>
+          <div class="policy-box">
+            <h3>14-Day Refund &amp; Easy Cancellation</h3>
+            <p>
+              First-time Pro and Lifetime purchases are covered by a 14-day refund guarantee. Monthly subscriptions
+              can be cancelled anytime before the next billing date with zero lock-in fees.
+            </p>
+          </div>
+          <div class="policy-box">
+            <h3>Privacy-First Architecture</h3>
+            <p>
+              Core calculator inputs stay locally in your browser. ArunoMax Labs never stores your payment card
+              details; all checkout and billing data is handled directly by Stripe.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>Customer Support &amp; Business Details</h2>
+        <div class="policy-box">
+          <p>
+            <strong>Support Email:</strong> <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a> (replies within 1–2 business days)<br>
+            <strong>Legal Entity:</strong> Arun Kareer (Sole Trader, trading as ArunoMax Labs)<br>
+            <strong>ABN:</strong> 79 261 375 532 (GST-registered in Australia)<br>
+            <strong>Location:</strong> Adelaide, South Australia, Australia<br>
+            <strong>GitHub:</strong> <a href="https://github.com/arunomax" target="_blank" rel="noopener noreferrer">github.com/arunomax</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>&copy; 2026 <span class="meta-strong">ArunoMax Labs</span> — Operated by Arun Kareer (ABN 79 261 375 532).</div>
+      <div>Digital software tools &amp; downloadable templates. Statement descriptor: ARUNOMAX LABS.</div>
+    </footer>
+  </div>
+</body>
+</html>
