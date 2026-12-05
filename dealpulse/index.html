@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'self' blob:; base-uri 'self'">
+  <title>DealPulse — Interactive Proposal, Quote &amp; Media Kit Reader with Approve/Pay Bar</title>
+  <meta name="description" content="Turn any proposal, quote, media kit, or slide deck into a clean mobile-ready interactive reader with live page-dwell heatmap and a sticky Approve, Book, or Pay Deposit bar — 100% in your browser.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" class="back-link">&larr; ArunoMax Labs</a>
+        <h1>DealPulse</h1>
+        <p>Interactive proposal, quote &amp; media kit reader with live page-dwell heatmap and sticky Approve / Pay bar.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="proposal-switcher" aria-label="Proposal library selector">
+          <select id="proposalSelect" aria-label="Select saved proposal"></select>
+          <button type="button" id="newProposalBtn" class="btn btn-sm">+ New Proposal</button>
+          <button type="button" id="deleteProposalBtn" class="btn btn-ghost btn-sm" title="Delete current proposal">Delete</button>
+        </div>
+        <span id="quotaBadge" class="quota-tag">1 / 3 free proposals</span>
+        <button type="button" id="openProBtn" class="btn btn-pro">★ Pro / Export</button>
+      </div>
+    </header>
+
+    <section class="action-strip" aria-label="Reader view and export controls">
+      <div class="action-group">
+        <div class="mode-tabs" role="tablist" aria-label="Preview viewport">
+          <button type="button" class="mode-tab active" data-viewport="desktop" role="tab" aria-selected="true">Desktop Reader</button>
+          <button type="button" class="mode-tab" data-viewport="mobile" role="tab" aria-selected="false">Mobile (375px)</button>
+        </div>
+        <div class="mode-tabs" role="group" aria-label="Reader theme">
+          <button type="button" class="theme-tab active" data-theme="dark">Dark Reader</button>
+          <button type="button" class="theme-tab" data-theme="light">Light Reader</button>
+        </div>
+      </div>
+      <div class="action-group">
+        <button type="button" id="exportHtmlBtn" class="btn btn-primary">Export Standalone HTML</button>
+        <button type="button" id="resetSampleBtn" class="btn btn-ghost btn-sm">Reset Sample</button>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <!-- LEFT: LIVE INTERACTIVE READER + DWELL HEATMAP -->
+      <section class="reader-column" aria-label="Live interactive proposal reader">
+        <div class="panel heatmap-panel">
+          <div class="heatmap-head">
+            <div>
+              <strong>Live Page-Dwell Heatmap</strong>
+              <span class="muted-inline">Tracks real seconds spent per slide in this session</span>
+            </div>
+            <div class="heatmap-actions">
+              <span id="totalDwellBadge" class="quota-tag">Total: 0s</span>
+              <button type="button" id="resetDwellBtn" class="btn btn-ghost btn-sm">Reset Timer</button>
+            </div>
+          </div>
+          <div id="dwellSummaryLine" class="dwell-summary-line"></div>
+          <div id="dwellBars" class="dwell-bars"></div>
+        </div>
+
+        <div id="readerFrameWrap" class="reader-frame-wrap viewport-desktop">
+          <div id="readerShell" class="reader-shell theme-dark" tabindex="0" aria-label="Swipeable proposal reader">
+            <div class="reader-top-bar">
+              <div class="reader-brand-pill">
+                <span id="readerBrandDot" class="brand-dot"></span>
+                <span id="readerBrandLabel">Northstar Digital</span>
+              </div>
+              <span id="readerPageCounter" class="reader-page-counter">Page 1 of 4</span>
+            </div>
+
+            <div class="reader-progress-track">
+              <div id="readerProgressFill" class="reader-progress-fill"></div>
+            </div>
+
+            <div id="readerWatermark" class="reader-watermark hidden"></div>
+
+            <div id="readerSlideStage" class="reader-slide-stage"></div>
+
+            <div class="reader-nav-bar">
+              <button type="button" id="prevSlideBtn" class="btn btn-sm">&larr; Prev</button>
+              <div id="readerDots" class="reader-dots" aria-label="Jump to slide"></div>
+              <button type="button" id="nextSlideBtn" class="btn btn-sm btn-primary">Next &rarr;</button>
+            </div>
+
+            <div class="sticky-cta-bar" aria-label="Sticky deal action bar">
+              <div class="sticky-cta-meta">
+                <strong id="stickyDealTitle">Q2 Growth Retainer Proposal</strong>
+                <span id="stickyDealClient">Prepared for Acme Commerce</span>
+              </div>
+              <div class="sticky-cta-actions">
+                <a id="secondaryCtaLink" class="cta-secondary" href="mailto:arunomax@gmail.com" target="_blank" rel="noopener noreferrer">Ask a Question</a>
+                <a id="primaryCtaLink" class="cta-primary" href="https://cal.com/" target="_blank" rel="noopener noreferrer">Approve &amp; Pay 50% Deposit</a>
+              </div>
+              <div id="readerPoweredBadge" class="powered-badge">Delivered via DealPulse</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: BUILDER, SLIDE EDITOR & IMPORTER -->
+      <aside class="builder-column" aria-label="Proposal builder and configurator">
+        <div class="panel builder-panel">
+          <div class="builder-tabs" role="tablist" aria-label="Builder sections">
+            <button type="button" class="builder-tab active" data-btab="brand" role="tab" aria-selected="true">Brand &amp; CTA Bar</button>
+            <button type="button" class="builder-tab" data-btab="slides" role="tab" aria-selected="false">Slides &amp; Pricing</button>
+            <button type="button" class="builder-tab" data-btab="import" role="tab" aria-selected="false">Images &amp; PDF</button>
+          </div>
+
+          <!-- TAB 1: BRAND & CTA BAR -->
+          <div id="btab-brand" class="btab-pane">
+            <div class="field">
+              <label for="proposalTitleInput">Proposal / Quote Title</label>
+              <input type="text" id="proposalTitleInput" placeholder="e.g. Q2 Growth Retainer Proposal">
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="clientNameInput">Client Name</label>
+                <input type="text" id="clientNameInput" placeholder="e.g. Acme Commerce">
+              </div>
+              <div class="field">
+                <label for="brandNameInput">Your Brand / Studio</label>
+                <input type="text" id="brandNameInput" placeholder="e.g. Northstar Digital">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="accentColorInput">Accent Color</label>
+                <div class="color-row">
+                  <input type="color" id="accentColorInput" value="#38bdf8" aria-label="Choose accent color">
+                  <input type="text" id="accentHexInput" value="#38bdf8" maxlength="7" aria-label="Accent color hex">
+                </div>
+              </div>
+              <div class="field">
+                <label for="watermarkInput">Viewer Watermark <span class="pro-chip">PRO</span></label>
+                <input type="text" id="watermarkInput" placeholder="e.g. Confidential — Acme Review">
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <h3 class="subhead">Sticky Bottom Action Bar</h3>
+
+            <div class="field">
+              <label for="primaryCtaLabelInput">Primary CTA Label</label>
+              <input type="text" id="primaryCtaLabelInput" placeholder="e.g. Pay 50% Deposit">
+            </div>
+
+            <div class="field">
+              <label for="primaryCtaUrlInput">Primary CTA URL (<code>https://</code>, <code>http://</code>, or <code>mailto:</code>)</label>
+              <input type="text" id="primaryCtaUrlInput" placeholder="https://cal.com/your-link or mailto:you@domain.com">
+              <div id="primaryUrlError" class="url-error hidden" role="alert"></div>
+            </div>
+
+            <div class="field">
+              <label for="secondaryCtaLabelInput">Secondary CTA Label (optional)</label>
+              <input type="text" id="secondaryCtaLabelInput" placeholder="e.g. Ask a Question">
+            </div>
+
+            <div class="field">
+              <label for="secondaryCtaUrlInput">Secondary CTA URL</label>
+              <input type="text" id="secondaryCtaUrlInput" placeholder="mailto:you@domain.com">
+              <div id="secondaryUrlError" class="url-error hidden" role="alert"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SLIDES & PRICING -->
+          <div id="btab-slides" class="btab-pane hidden">
+            <div class="slide-selector-row">
+              <select id="slideSelect" aria-label="Select slide to edit"></select>
+              <button type="button" id="addSlideBtn" class="btn btn-sm">+ Slide</button>
+              <button type="button" id="moveSlideUpBtn" class="btn btn-sm" title="Move slide up">&uarr;</button>
+              <button type="button" id="moveSlideDownBtn" class="btn btn-sm" title="Move slide down">&darr;</button>
+              <button type="button" id="deleteSlideBtn" class="btn btn-danger btn-sm">Del</button>
+            </div>
+
+            <div class="field">
+              <label for="slideKickerInput">Slide Kicker / Tag</label>
+              <input type="text" id="slideKickerInput" placeholder="e.g. 02 · SCOPE &amp; TIMELINE">
+            </div>
+
+            <div class="field">
+              <label for="slideHeadingInput">Slide Heading</label>
+              <input type="text" id="slideHeadingInput" placeholder="Slide title">
+            </div>
+
+            <div class="field">
+              <label for="slideSummaryInput">Subtitle / Intro</label>
+              <textarea id="slideSummaryInput" rows="2" placeholder="Short context paragraph..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="slideBulletsInput">Key Points / Deliverables (one per line)</label>
+              <textarea id="slideBulletsInput" rows="4" placeholder="Deliverable 1&#10;Deliverable 2"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="slidePricingInput">Pricing Rows (optional: <code>Option | Price | Note</code> per line)</label>
+              <textarea id="slidePricingInput" rows="3" placeholder="Core Sprint | $3,200 USD | 2-week delivery&#10;Growth Retainer | $5,500 USD/mo | Priority SLA"></textarea>
+            </div>
+          </div>
+
+          <!-- TAB 3: IMAGES & PDF -->
+          <div id="btab-import" class="btab-pane hidden">
+            <div id="imageDropzone" class="dropzone">
+              <input type="file" id="slideImagesInput" accept="image/png,image/jpeg,image/webp" multiple class="hidden">
+              <strong>Drop Slide Images (PNG / JPG / WebP)</strong>
+              <p>Images are compressed locally via Canvas and added as swipeable slides in your deck.</p>
+              <button type="button" id="pickImagesBtn" class="btn btn-sm btn-primary">+ Choose Slide Images</button>
+            </div>
+
+            <div class="dropzone pdf-dropzone">
+              <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden">
+              <strong>Attach Local PDF Preview</strong>
+              <p>Preview any local PDF quote or deck inside the DealPulse reader with your sticky Approve / Pay bar (session preview).</p>
+              <div class="pdf-actions">
+                <button type="button" id="pickPdfBtn" class="btn btn-sm">+ Attach Local PDF</button>
+                <button type="button" id="removePdfBtn" class="btn btn-ghost btn-sm hidden">Remove PDF</button>
+              </div>
+              <span id="pdfFileNameLabel" class="muted-note"></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <section class="upsell-bar" id="upsellBar">
+      <div>
+        <strong>Unlock Unlimited Proposals, Custom Watermarks &amp; Unbranded Standalone HTML Exports</strong>
+        <p>Free includes 3 local proposals, live dwell heatmap &amp; sticky CTA bar. Upgrade with 90-Day Pass ($29 USD one-time) or Closer Pro ($14 USD/mo).</p>
+      </div>
+      <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
+    </section>
+
+    <footer class="footer">
+      <span>DealPulse — 100% browser-local interactive proposal, quote &amp; media kit reader.</span>
+      <span>Operated by Arun Kareer / ArunoMax Labs · ABN 79 261 375 532 · <a href="mailto:arunomax@gmail.com">arunomax@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="proModalTitle">Unlock DealPulse Pro</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+
+      <div class="plan-box plan-featured">
+        <div class="plan-head">
+          <h4>90-Day Pass — $29 USD one-time</h4>
+          <span class="badge-pro">Best Value</span>
+        </div>
+        <p class="plan-desc">Pay once for unlimited local proposals, custom brand watermark labels, and clean unbranded standalone HTML exports.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutPassBtn" class="btn btn-pro">Unlock 90-Day Pass — $29 USD</button>
+        </div>
+        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
+      </div>
+
+      <div class="plan-box">
+        <div class="plan-head">
+          <h4>Closer Pro — $14 USD / month</h4>
+        </div>
+        <p class="plan-desc">All DealPulse Pro features — unlimited proposals, custom branding &amp; watermarks, and unbranded client-ready HTML exports — billed monthly.</p>
+        <div class="plan-actions">
+          <button type="button" id="checkoutCloserBtn" class="btn">Start Closer Pro — $14 USD/mo</button>
+        </div>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
+      </div>
+
+      <div id="proUnlockedBox" class="plan-box hidden">
+        <h4>DealPulse Pro Active ✓</h4>
+        <p class="plan-desc">Unlimited saved proposals, custom viewer watermarks, and unbranded standalone HTML exports are active.</p>
+      </div>
+
+      <div class="unlock-row">
+        <input type="text" id="unlockCodeInput" placeholder="Already purchased? Enter Pro Unlock Code">
+        <button type="button" id="applyUnlockBtn" class="btn btn-pro">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
