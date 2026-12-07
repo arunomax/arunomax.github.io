@@ -1,0 +1,26 @@
+# ArunoMax Labs
+
+> ArunoMax Labs is an independent software laboratory building fast, privacy-first, 100% browser-local web tools for e-commerce sellers, freelancers, designers, and creators. All core tools run free inside the browser with zero signup wall, zero server uploads of user inputs, and optional global USD Pro upgrades.
+
+- Website: https://arunomaxlabs.com/
+- Support: support@arunomaxlabs.com
+- GitHub: https://github.com/arunomax
+- Sitemap: https://arunomaxlabs.com/sitemap.xml
+
+## Live Web Tools
+
+- [RealMarginCalc](https://arunomaxlabs.com/realmargincalc/): Multi-platform seller profit and reverse-margin calculator for Etsy (including 15% Offsite Ads shock), Amazon FBA and Online Arbitrage (OA) flips, Shopify, TikTok Shop, and eBay across 9 global currencies. Free core; Pro $18 USD/mo or $48 USD Lifetime.
+- [Freelancer Rate Calc](https://arunomaxlabs.com/freelancer-rate-calc/): Global reverse freelance hourly, 8-hour day, and fixed project rate calculator factoring non-billable hours, leave weeks, taxes, retirement reserves, and monthly overhead across 7 regions and 9 currencies. Free core; Pro Bundle $24 USD one-time.
+- [ListingStudio](https://arunomaxlabs.com/listingstudio/): Marketplace SEO auditor, 1-click tag deduplicator, policy checker, and live Google SERP plus mobile title truncation previewer for Etsy, Amazon, Shopify SEO, and TikTok Shop. Free core; Pro $18 USD/mo or $48 USD one-time.
+- [PinRelay](https://arunomaxlabs.com/pinrelay/): Visual website and mockup feedback tool to drop numbered Bug, Copy, and Visual pins on screenshots, export annotated PNGs or zero-login standalone Client Review HTML files, and copy coordinate-aware 1-click AI fix prompts for Cursor and Claude Code. Free tier (3 boards); Solo Pro $15 USD/mo or Launch Pass $59 USD one-time.
+- [StepMorph](https://arunomaxlabs.com/stepmorph/): Browser-local screen recording (.mp4/.webm) and screenshot converter that builds editable step-by-step SOPs and interactive click-through demos with 1-step image swap, drag-to-draw privacy blur redaction, and free unlimited Markdown export. Free tier (5 guides); Creator Pro $16 USD/mo or Solo Starter Pack $49 USD one-time.
+- [DealPulse](https://arunomaxlabs.com/dealpulse/): Turn proposals, quotes, media kits, and slide decks into mobile-ready interactive readers with a live page-dwell heatmap, standalone HTML export, and a sticky Approve, Book, or Pay Deposit bar. Free tier (3 proposals); Closer Pro $14 USD/mo or 90-Day Pass $29 USD one-time.
+
+## Comparison Guides
+
+- [Etsy & Amazon FBA Profit Calculator Alternative — RealMarginCalc](https://arunomaxlabs.com/compare/etsy-fba-profit-calculator/): Compares RealMarginCalc reverse-margin solving and multi-platform fees against single-platform fee-forward calculators.
+- [Marketplace Listing SEO Tool Alternative — ListingStudio](https://arunomaxlabs.com/compare/marketplace-listing-seo-tool/): Compares browser-local listing QA and mobile cutoff previews against subscription SEO dashboards.
+- [Scribe, Loom & Tango Alternative — StepMorph](https://arunomaxlabs.com/compare/step-by-step-guide-builder/): Compares local-first SOP & click-demo generation against cloud per-seat SOP and video tools.
+- [DocSend Alternative for Freelancers — DealPulse](https://arunomaxlabs.com/compare/docsend-alternative-proposal-reader/): Compares browser-local interactive proposal readers with dwell heatmaps and Approve/Pay bars against cloud deck trackers.
+- [Markup.io & BugHerd Alternative — PinRelay](https://arunomaxlabs.com/compare/visual-website-feedback-tool/): Compares zero-login screenshot pin markup and AI fix prompts against cloud seat-based review suites.
+- [Freelance Hourly Rate Calculator & 2,080-Hour Trap Guide — Freelancer Rate Calc](https://arunomaxlabs.com/compare/freelance-hourly-rate-calculator/): Compares reverse take-home rate modeling against naive salary-divided-by-2,080 calculators.
