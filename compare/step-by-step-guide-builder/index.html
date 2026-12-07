@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <title>Scribe, Loom &amp; Tango Alternative for SOPs &mdash; StepMorph Browser-Local Guide Builder | ArunoMax Labs</title>
+  <meta name="description" content="Compare StepMorph with cloud per-seat SOP and screen-recording tools like Scribe, Loom, and Tango. Turn local .mp4, .webm, or screenshots into editable step-by-step SOPs and clickable demos with 1-step frame swap and privacy blur redaction.">
+  <link rel="canonical" href="https://arunomaxlabs.com/compare/step-by-step-guide-builder/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ArunoMax Labs">
+  <meta property="og:title" content="Scribe, Loom &amp; Tango Alternative &mdash; StepMorph Step-by-Step Guide Builder">
+  <meta property="og:description" content="Compare browser-local StepMorph vs cloud per-seat SOP and video tools (Scribe, Loom, Tango). Drop .mp4/.webm or screenshots, blur sensitive fields, and swap single frames without re-recording.">
+  <meta property="og:url" content="https://arunomaxlabs.com/compare/step-by-step-guide-builder/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Scribe, Loom &amp; Tango Alternative &mdash; StepMorph Guide Builder">
+  <meta name="twitter:description" content="Convert screen recordings or screenshots into editable SOPs and interactive click-through demos 100% locally in your browser.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ArunoMax Labs",
+            "item": "https://arunomaxlabs.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Step-by-Step Guide Builder Alternative",
+            "item": "https://arunomaxlabs.com/compare/step-by-step-guide-builder/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does StepMorph turn a screen recording into a step-by-step SOP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drop any .mp4 or .webm screen recording or a folder of screenshots directly into StepMorph in your browser. It breaks the flow into editable SOP steps and an interactive click-through demo, with built-in privacy blur redaction and 1-step image swapping when a UI button changes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does StepMorph upload my screen recordings or internal client data to a cloud server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. StepMorph processes recordings, screenshots, and blur redactions 100% locally inside your browser with zero account required, so sensitive admin panels, customer emails, and internal workflows never leave your machine."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is included in the StepMorph Free Tier and paid options?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Free Tier includes up to 5 guides and unlimited Markdown exports with zero signup. Paid upgrades are $16 USD/mo or a $49 USD one-time Starter Pack, avoiding recurring per-seat team billing."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --gold: #f59e0b;
+      --gold-hi: #fbbf24;
+      --ok: #34d399;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.15), transparent 44%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; opacity: 0.94; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b1020;
+      font-size: 0.9rem;
+    }
+    nav.top-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    nav.top-nav a { color: var(--muted); }
+    nav.top-nav a:hover { color: var(--text); }
+    nav.top-nav a.back-link { color: var(--accent-2); font-weight: 600; }
+    .breadcrumbs {
+      margin-top: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .breadcrumbs a { color: var(--muted); }
+    .breadcrumbs a:hover { color: var(--text); }
+    .hero { padding: 28px 0 26px; }
+    .pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 3.8vw, 2.55rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      max-width: 820px;
+      margin-bottom: 14px;
+    }
+    .hero p.lead {
+      color: var(--muted);
+      font-size: 1.03rem;
+      max-width: 720px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      align-items: center;
+    }
+    .cta-btn {
+      display: inline-block;
+      padding: 11px 19px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1020;
+      text-decoration: none;
+    }
+    .cta-btn:hover { opacity: 0.92; text-decoration: none; }
+    .cta-btn-gold {
+      display: inline-block;
+      padding: 11px 19px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold-hi));
+      color: #0b1020;
+      text-decoration: none;
+    }
+    .cta-btn-gold:hover { opacity: 0.92; text-decoration: none; }
+    .fact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .fact-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .fact-chip strong { color: var(--text); }
+    section { margin-top: 40px; }
+    h2 {
+      font-size: 1.35rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 12px;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+      max-width: 760px;
+    }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    thead th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.01em;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    th.col-highlight, td.col-highlight {
+      background: rgba(99, 102, 241, 0.1);
+    }
+    thead th.col-highlight {
+      background: rgba(99, 102, 241, 0.22);
+      color: #ffffff;
+    }
+    td.center, th.center { text-align: center; }
+    .check { color: var(--ok); font-weight: 800; font-size: 1.05rem; }
+    .dash { color: var(--muted); font-weight: 600; }
+    .note-box {
+      margin-top: 14px;
+      padding: 13px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.featured {
+      border-color: rgba(99, 102, 241, 0.55);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.11), var(--surface));
+    }
+    .card h3 { font-size: 1.04rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+    .card ul {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-top: 4px;
+    }
+    .card li {
+      color: var(--muted);
+      font-size: 0.91rem;
+      padding-left: 18px;
+      position: relative;
+    }
+    .card li::before {
+      content: "\2022";
+      color: var(--accent-2);
+      font-weight: 700;
+      position: absolute;
+      left: 0;
+    }
+    .card.featured li::before { color: var(--ok); }
+    .card li strong { color: var(--text); }
+    .faq-list { display: grid; gap: 12px; }
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    details.faq-item summary {
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      color: var(--accent-2);
+      font-size: 1.2rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after { content: "\2212"; }
+    details.faq-item p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(34, 211, 238, 0.08)), var(--surface);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cta-banner p { color: var(--muted); font-size: 0.95rem; max-width: 720px; }
+    .related-links {
+      margin-top: 28px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: grid;
+      gap: 6px;
+    }
+    .meta-strong { color: var(--text); }
+    @media (max-width: 600px) {
+      .container { padding: 20px 14px 48px; }
+      .cta-banner { padding: 20px 16px; }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="../../">
+        <span class="logo">AM</span>
+        <span>ArunoMax Labs</span>
+      </a>
+      <nav class="top-nav" aria-label="Page navigation">
+        <a class="back-link" href="../../">&larr; ArunoMax Labs</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#who-should-choose">Who Should Choose</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../">ArunoMax Labs</a>
+      <span>/</span>
+      <span>Compare</span>
+      <span>/</span>
+      <span>Step-by-Step Guide Builder Alternative</span>
+    </nav>
+
+    <main>
+      <div class="hero">
+        <span class="pill">SOP &amp; Guide Builder Comparison</span>
+        <h1>Scribe, Loom &amp; Tango Alternative: StepMorph vs Cloud Per-Seat SOP Tools</h1>
+        <p class="lead">
+          Cloud SOP capture extensions and video recorders charge per seat, store internal screenshots on third-party
+          servers, and force full re-recordings whenever one menu changes. <strong>StepMorph</strong> turns local
+          <code>.mp4</code>, <code>.webm</code>, or screenshots into editable step-by-step SOPs and clickable demos
+          &mdash; 100% in your browser with 1-step frame swap and privacy blur redaction.
+        </p>
+        <div class="cta-row">
+          <a class="cta-btn" href="../../stepmorph/">Open StepMorph Free &rarr;</a>
+          <a class="cta-btn-gold" href="../../pinrelay/">Annotate Feedback in PinRelay &rarr;</a>
+        </div>
+        <div class="fact-bar">
+          <span class="fact-chip"><strong>Free Tier</strong> &middot; 5 guides + unlimited Markdown</span>
+          <span class="fact-chip"><strong>Pro</strong> &middot; $16 USD/mo or $49 USD Starter Pack</span>
+          <span class="fact-chip"><strong>100% Browser-Local</strong> &middot; No Cloud Uploads</span>
+        </div>
+      </div>
+
+      <section id="comparison">
+        <h2>Feature Comparison</h2>
+        <p class="section-sub">
+          How StepMorph compares against cloud per-seat SOP capture tools (such as Scribe or Tango) and async video
+          recorders (such as Loom) for building maintainable process documentation.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="center col-highlight">StepMorph</th>
+                <th class="center">Cloud SOP Capture Tools (Scribe, Tango)</th>
+                <th class="center">Cloud Video Tools (Loom)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>100% browser-local processing (zero media uploaded to cloud)</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>Import existing .mp4 / .webm recordings or screenshots (no extension needed)</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="Extension-first">&mdash;</span></td>
+                <td class="center"><span class="dash" aria-label="Video-first">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>Editable step-by-step SOP + interactive click-through demo</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="Linear video playback">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>1-step image swap when UI changes (no full re-recording)</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>Built-in local privacy blur redaction before export</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="check" aria-label="Available in paid tiers">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>Free unlimited Markdown export with zero account wall</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="Account required">&mdash;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>Flat one-time Starter Pack ($49 USD) or $16 USD/mo (no per-seat tax)</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="Per-seat subscription">&mdash;</span></td>
+                <td class="center"><span class="dash" aria-label="Per-seat subscription">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>Cloud-hosted team workspace, SSO &amp; viewer analytics library</td>
+                <td class="center col-highlight"><span class="dash" aria-label="No">&mdash;</span></td>
+                <td class="center"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="check" aria-label="Yes">&#10003;</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>Accuracy note:</strong> Scribe, Loom, and Tango are trademarks of their respective owners. Cloud
+          features, free-plan limits, and per-seat pricing change regularly &mdash; verify current details directly on
+          each vendor&rsquo;s site.
+        </div>
+      </section>
+
+      <section id="highlights">
+        <h2>Why Teams Document Faster Locally</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Swap One Step, Keep the Guide</h3>
+            <p>
+              When a SaaS menu moves or a button label changes, a 5-minute video goes stale overnight. With StepMorph,
+              replace the single affected screenshot in seconds without re-recording the whole walkthrough.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Redact Sensitive Data Locally</h3>
+            <p>
+              Blur customer emails, invoice numbers, or internal URLs directly on your machine before exporting Markdown
+              or interactive HTML demos &mdash; no raw recordings ever leave your browser.
+            </p>
+          </article>
+          <article class="card">
+            <h3>No Extension Permissions Required</h3>
+            <p>
+              Use your OS screen recorder, desktop app screenshots, or existing <code>.mp4</code>/<code>.webm</code>
+              clips. StepMorph works on locked-down work browsers without installing click-tracking extensions.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="who-should-choose">
+        <h2>Who Should Choose Which</h2>
+        <p class="section-sub">
+          Choose the right format for your documentation workflow and security requirements.
+        </p>
+        <div class="grid">
+          <div class="card featured">
+            <h3>Choose StepMorph if you want&hellip;</h3>
+            <ul>
+              <li><strong>Local-first privacy</strong> when documenting internal dashboards, client portals, or regulated workflows.</li>
+              <li><strong>Video or screenshot to SOP + clickable demo</strong> without installing browser capture extensions.</li>
+              <li><strong>Fast single-frame updates</strong> and clean Markdown export for Notion, GitHub, Confluence, or help docs.</li>
+              <li><strong>Predictable flat pricing</strong> (Free 5 guides + unlimited Markdown, $16 USD/mo, or $49 USD one-time Starter Pack).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Choose Scribe, Tango, or Loom if you want&hellip;</h3>
+            <ul>
+              <li><strong>Hosted cloud video libraries</strong> with spoken voiceover narration, webcam bubbles, and timestamp comments (Loom).</li>
+              <li><strong>Automatic browser click capture</strong> that generates hosted team playbooks as you click through web apps (Scribe, Tango).</li>
+              <li><strong>Enterprise governance features</strong> such as org-wide SSO, role-based workspace permissions, and cloud viewer analytics.</li>
+              <li><strong>Shared team repositories</strong> managed entirely inside a vendor-hosted knowledge base.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How does StepMorph turn a screen recording into a step-by-step SOP?</summary>
+            <p>
+              Drop any .mp4 or .webm screen recording or a folder of screenshots directly into StepMorph in your browser.
+              It breaks the flow into editable SOP steps and an interactive click-through demo, with built-in privacy
+              blur redaction and 1-step image swapping when a UI button changes.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>Does StepMorph upload my screen recordings or internal client data to a cloud server?</summary>
+            <p>
+              No. StepMorph processes recordings, screenshots, and blur redactions 100% locally inside your browser with
+              zero account required, so sensitive admin panels, customer emails, and internal workflows never leave your
+              machine.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>What is included in the StepMorph Free Tier and paid options?</summary>
+            <p>
+              The Free Tier includes up to 5 guides and unlimited Markdown exports with zero signup. Paid upgrades are
+              $16 USD/mo or a $49 USD one-time Starter Pack, avoiding recurring per-seat team billing.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section>
+        <div class="cta-banner">
+          <h2>Turn your next screen recording into a clean SOP</h2>
+          <p>
+            Open StepMorph free in your browser &mdash; drop an .mp4, .webm, or screenshots to build an editable SOP
+            and clickable demo with zero signup.
+          </p>
+          <div class="cta-row">
+            <a class="cta-btn" href="../../stepmorph/">Open StepMorph Free &rarr;</a>
+            <a class="cta-btn-gold" href="../../#apps">Explore All ArunoMax Labs Tools &rarr;</a>
+          </div>
+        </div>
+        <div class="related-links">
+          <span>More comparisons:</span>
+          <a href="../etsy-fba-profit-calculator/">RealMarginCalc vs Etsy &amp; FBA Fee Calculators &rarr;</a>
+          <a href="../marketplace-listing-seo-tool/">ListingStudio vs Marketplace SEO Suites &rarr;</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>&copy; 2026 ArunoMax Labs &middot; <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></div>
+      <div><a href="../../">&larr; ArunoMax Labs</a> &middot; Browser-local web tools. Statement descriptor: ARUNOMAX LABS.</div>
+    </footer>
+  </div>
+</body>
+</html>
