@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
   <title>StepMorph — Turn Screen Recordings &amp; Screenshots into Editable Step-by-Step Guides</title>
   <meta name="description" content="Turn .mp4/.webm screen recordings or screenshots into editable step-by-step SOPs and interactive click-through demos 100% locally in your browser — with free Markdown export, 1-step image swap, and privacy blur.">
   <link rel="canonical" href="https://arunomaxlabs.com/stepmorph/">
@@ -315,5 +315,7 @@
 
   <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
   <script type="module" src="./src/app.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "38266f12674044ca8f200afa70850aea"}'></script>
 </body>
 </html>

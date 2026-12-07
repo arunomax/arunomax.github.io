@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'self' blob:; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'self' blob:; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
   <title>DealPulse — Interactive Proposal, Quote &amp; Media Kit Reader with Approve/Pay Bar</title>
   <meta name="description" content="Turn any proposal, quote, media kit, or slide deck into a clean mobile-ready interactive reader with live page-dwell heatmap and a sticky Approve, Book, or Pay Deposit bar — 100% in your browser.">
   <link rel="canonical" href="https://arunomaxlabs.com/dealpulse/">
@@ -310,5 +310,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./src/app.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "38266f12674044ca8f200afa70850aea"}'></script>
 </body>
 </html>

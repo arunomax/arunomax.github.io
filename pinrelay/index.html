@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
   <title>PinRelay — Visual Website Feedback, Design Markup &amp; AI Fix-Prompt Tool</title>
   <meta name="description" content="Drop numbered visual feedback pins on any screenshot or mockup, export annotated PNGs or zero-login client review HTML, and copy 1-click AI fix prompts for Cursor and Claude Code.">
   <link rel="canonical" href="https://arunomaxlabs.com/pinrelay/">
@@ -193,5 +193,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./src/app.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "38266f12674044ca8f200afa70850aea"}'></script>
 </body>
 </html>
