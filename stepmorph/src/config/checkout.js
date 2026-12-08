@@ -24,4 +24,12 @@ export const CHECKOUT_CONFIG = {
   // SHA-256 hash of production post-purchase unlock code (trimmed uppercase)
   proUnlockCodeHash:
     "755b608f4ae163f10251aca8bc1fff458904899ffcac0c04c6cd2e61a83be79c",
+  crossLink: {
+    enabled: true,
+    url: "../dealpulse/",
+    title: "This SOP is a deliverable.",
+    body: "Package it in a tracked proposal and charge for the process.",
+    cta: "Send it in DealPulse →",
+    newTab: false,
+  },
 };

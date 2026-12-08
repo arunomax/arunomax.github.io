@@ -7,14 +7,21 @@
   <title>RealMarginCalc — Multi-Platform Seller Profit &amp; Reverse-Margin Calculator</title>
   <meta name="description" content="Calculate true net profit and reverse-margin pricing across Etsy, Amazon FBA, Shopify, TikTok Shop, and eBay — 100% browser-local with zero signup.">
   <link rel="canonical" href="https://arunomaxlabs.com/realmargincalc/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ArunoMax Labs">
   <meta property="og:title" content="RealMarginCalc — Multi-Platform Seller Profit &amp; Reverse-Margin Calculator">
   <meta property="og:description" content="Calculate true net profit and reverse-margin pricing across Etsy, Amazon FBA, Shopify, TikTok Shop, and eBay — 100% browser-local with zero signup.">
   <meta property="og:url" content="https://arunomaxlabs.com/realmargincalc/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://arunomaxlabs.com/assets/og/realmargincalc.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RealMarginCalc — Multi-Platform Seller Profit &amp; Reverse-Margin Calculator by ArunoMax Labs">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="RealMarginCalc — Multi-Platform Seller Profit &amp; Reverse-Margin Calculator">
   <meta name="twitter:description" content="Calculate true net profit and reverse-margin pricing across Etsy, Amazon FBA, Shopify, TikTok Shop, and eBay — 100% browser-local with zero signup.">
+  <meta name="twitter:image" content="https://arunomaxlabs.com/assets/og/realmargincalc.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,7 +41,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>RealMarginCalc</h1>
-        <p>True net profit &amp; reverse-margin pricing across Etsy, Amazon FBA, Shopify, TikTok Shop &amp; eBay — zero signup.</p>
+        <p>True net profit after Etsy, Amazon FBA, Shopify, TikTok Shop, and eBay fees &mdash; plus the exact price to charge for your target margin. Zero signup, 100% in your browser.</p>
       </div>
       <div class="controls-bar">
         <div class="segmented" role="group" aria-label="Calculation Mode">
@@ -141,12 +148,14 @@
       </section>
 
       <section>
+        <div id="marginRescuePanel" class="rescue-panel" aria-live="polite"></div>
+
         <div id="cardsGrid" class="cards-grid" aria-live="polite"></div>
 
         <div class="upsell-bar">
           <div>
-            <strong>Save Unlimited SKUs &amp; Export Pricing Sheets</strong>
-            <p>Unlock multi-SKU local portfolios, 1-click CSV export, and the Seller Pricing Sheet bundle ($48 USD Lifetime or $18 USD/mo).</p>
+            <strong>Unlimited Saved SKUs &amp; CSV Export</strong>
+            <p id="upsellSubtext">Save every product locally and export pricing sheets. $48 USD Lifetime or $18 USD/mo.</p>
           </div>
           <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
         </div>
@@ -156,7 +165,7 @@
     <footer class="footer">
       <span>RealMarginCalc — Calculations run 100% locally in your browser. Baseline fee schedules checked Nov 2026; verify exact category fees on your seller statement.</span>
       <span>More free tools: <a href="../listingstudio/">ListingStudio</a> · <a href="../freelancer-rate-calc/">Freelancer Rate Calc</a> · <a href="../pinrelay/">PinRelay</a> · <a href="../stepmorph/">StepMorph</a> · <a href="../dealpulse/">DealPulse</a> · <a href="../compare/etsy-fba-profit-calculator/">Comparison Guide</a></span>
-      <span>&copy; 2026 ArunoMax Labs · <a href="../">All Tools</a> · <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></span>
+      <span>&copy; 2026 ArunoMax Labs · <a href="../">All Tools</a> · <a href="/compare/">Compare</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/refunds/">Refunds</a> · <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></span>
     </footer>
   </div>
 
@@ -167,25 +176,64 @@
         <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
       </div>
 
+      <p id="proBreakEvenNote" class="pro-breakeven hidden"></p>
+
+      <table class="pro-compare-grid" aria-label="Free vs Pro feature comparison">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Free</th>
+            <th>Pro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>5-platform calculator &amp; Margin Rescue</td>
+            <td class="cell-yes">&#10003;</td>
+            <td class="cell-yes">&#10003;</td>
+          </tr>
+          <tr>
+            <td>100% browser-local privacy (zero signup)</td>
+            <td class="cell-yes">&#10003;</td>
+            <td class="cell-yes">&#10003;</td>
+          </tr>
+          <tr>
+            <td>Unlimited saved local SKUs</td>
+            <td class="cell-cap">1 SKU</td>
+            <td class="cell-yes">&#10003;</td>
+          </tr>
+          <tr>
+            <td>1-click 5-platform CSV export</td>
+            <td class="cell-no">&mdash;</td>
+            <td class="cell-yes">&#10003;</td>
+          </tr>
+          <tr>
+            <td>Seller Pricing Sheet template</td>
+            <td class="cell-no">&mdash;</td>
+            <td class="cell-yes">&#10003;</td>
+          </tr>
+        </tbody>
+      </table>
+
       <div class="plan-box plan-featured">
         <div class="plan-head">
-          <h4>Lifetime Pro + Seller Pricing Bundle — $48 USD one-time</h4>
+          <h4>Lifetime Pro &mdash; $48 USD one-time</h4>
           <span class="badge badge-pro">Best Value</span>
         </div>
-        <p>Unlimited local saved SKUs, 1-click CSV export, and downloadable Seller Pricing Sheet templates.</p>
+        <p>Unlimited saved SKUs, 1-click CSV export, Seller Pricing Sheet templates. Cheaper than 3 months of Pro ($18/mo = $54). Pay once, keep it.</p>
         <div class="plan-actions">
-          <button type="button" id="stripeLifetimeBtn" class="btn btn-pro">Unlock Lifetime Pro — $48 USD</button>
+          <button type="button" id="stripeLifetimeBtn" class="btn btn-pro">Unlock Lifetime Pro &mdash; $48 USD</button>
         </div>
-        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · Afterpay · Klarna · 14-day guarantee</p>
+        <p class="pay-methods-note">Apple Pay &middot; Google Pay &middot; Card &middot; Link &middot; Afterpay &middot; Klarna &middot; 14-day guarantee</p>
       </div>
 
       <div class="plan-box">
-        <h4>Pro Monthly — $18 USD / month</h4>
-        <p>Full portfolio saves &amp; CSV exports with flexible monthly billing.</p>
+        <h4>Pro Monthly &mdash; $18 USD / month</h4>
+        <p>Unlimited SKU saves and CSV exports, billed monthly. Cancel anytime.</p>
         <div class="plan-actions">
-          <button type="button" id="stripeMonthlyBtn" class="btn">Start Pro Monthly — $18 USD/mo</button>
+          <button type="button" id="stripeMonthlyBtn" class="btn">Start Pro Monthly &mdash; $18 USD/mo</button>
         </div>
-        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link</p>
+        <p class="pay-methods-note">Cancel anytime &middot; Apple Pay &middot; Google Pay &middot; Card &middot; Link</p>
       </div>
 
       <div id="proBundleLinks" class="plan-box hidden">

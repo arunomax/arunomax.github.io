@@ -3,17 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>ArunoMax Labs — Global Micro-Tools &amp; Web Apps</title>
   <meta name="description" content="ArunoMax Labs is an independent software laboratory building fast, zero-friction web tools across commerce, finance, creator media, and client workflows.">
   <link rel="canonical" href="https://arunomaxlabs.com/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" href="./favicon.ico" sizes="32x32">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ArunoMax Labs">
   <meta property="og:title" content="ArunoMax Labs — Global Micro-Tools &amp; Web Apps">
-  <meta property="og:description" content="Independent software laboratory building fast, browser-local web tools across commerce, finance, creator media, and client workflows. Zero signup.">
+  <meta property="og:description" content="Six free micro-tools. Nothing uploads. No account. Fast, browser-local web tools across commerce, finance, creator media, and client workflows.">
   <meta property="og:url" content="https://arunomaxlabs.com/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://arunomaxlabs.com/assets/og/hub.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ArunoMax Labs — Six free micro-tools. Nothing uploads. No account.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ArunoMax Labs — Global Micro-Tools &amp; Web Apps">
-  <meta name="twitter:description" content="Independent software laboratory building fast, browser-local web tools across commerce, finance, creator media, and client workflows. Zero signup.">
+  <meta name="twitter:description" content="Six free micro-tools. Nothing uploads. No account. Fast, browser-local web tools across commerce, finance, creator media, and client workflows.">
+  <meta name="twitter:image" content="https://arunomaxlabs.com/assets/og/hub.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -99,30 +108,6 @@
     nav { display: flex; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
     nav a { color: var(--muted); }
     nav a:hover { color: var(--text); }
-    .currency-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .currency-switcher select {
-      background: transparent;
-      border: 0;
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-    }
-    .currency-switcher select option {
-      background: #121a30;
-      color: #f1f5f9;
-    }
     .hero { padding: 48px 0 32px; }
     .pill {
       display: inline-block;
@@ -308,32 +293,18 @@
           <a href="#policies">Policies</a>
           <a href="#contact">Contact</a>
         </nav>
-        <label class="currency-switcher" aria-label="Display currency">
-          <span>Currency:</span>
-          <select id="hubCurrencySelect">
-            <option value="USD">USD ($)</option>
-            <option value="AUD">AUD (A$)</option>
-            <option value="GBP">GBP (&pound;)</option>
-            <option value="EUR">EUR (&euro;)</option>
-            <option value="CAD">CAD (C$)</option>
-            <option value="NZD">NZD (NZ$)</option>
-            <option value="INR">INR (&#8377;)</option>
-            <option value="SGD">SGD (S$)</option>
-            <option value="JPY">JPY (&yen;)</option>
-          </select>
-        </label>
       </div>
     </header>
 
     <main>
       <div class="hero">
-        <span class="pill">Independent Global Software Laboratory</span>
-        <h1>Simple, zero-friction web tools built for instant clarity.</h1>
+        <span class="pill">Free Browser Tools &middot; Zero Signup</span>
+        <h1>Six free micro-tools. Nothing uploads. No account.</h1>
         <p>
-          ArunoMax Labs builds lightweight, browser-first apps across commerce, finance, creator media,
-          and client workflows &mdash; usable worldwide in seconds with zero signup wall.
+          ArunoMax Labs builds fast, browser-local tools for sellers, freelancers, and creators.
+          Everything runs in your browser &mdash; pick one and start.
         </p>
-        <a class="cta-btn" href="#apps">Explore Live Tools &rarr;</a>
+        <a class="cta-btn" href="#apps">Open a Free Tool &rarr;</a>
       </div>
 
       <section id="apps">
@@ -345,7 +316,7 @@
             <button type="button" class="filter-btn" data-filter="workflow">Creator &amp; Workflow (3)</button>
           </div>
         </div>
-        <p id="fxHint" class="fx-note">Prices shown in USD. Switch currency in the top-right corner for local estimates; checkout converts automatically.</p>
+        <p id="fxHint" class="fx-note">All prices in USD. Checkout shows your local total automatically.</p>
 
         <div class="category-group" data-category="commerce">
           <div class="category-title">Commerce &amp; Finance</div>
@@ -534,70 +505,12 @@
     </main>
 
     <footer>
-      <div>&copy; 2026 <span class="meta-strong">ArunoMax Labs</span> &middot; <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></div>
+      <div>&copy; 2026 <span class="meta-strong">ArunoMax Labs</span> &middot; <a href="/compare/">Compare</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/refunds/">Refunds</a> &middot; <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></div>
       <div>Digital web tools &amp; templates. Statement descriptor: ARUNOMAX LABS.</div>
     </footer>
   </div>
 
-  <script>
-    (function () {
-      const buttons = document.querySelectorAll('.filter-btn');
-      const groups = document.querySelectorAll('.category-group');
-      buttons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const target = btn.getAttribute('data-filter');
-          buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
-          groups.forEach(function (g) {
-            const match = target === 'all' || g.getAttribute('data-category') === target;
-            g.classList.toggle('hidden', !match);
-          });
-        });
-      });
-
-      const RATES = {
-        USD: { sym: '$', rate: 1, code: 'USD' },
-        AUD: { sym: 'A$', rate: 1.54, code: 'AUD' },
-        GBP: { sym: '\u00A3', rate: 0.79, code: 'GBP' },
-        EUR: { sym: '\u20AC', rate: 0.92, code: 'EUR' },
-        CAD: { sym: 'C$', rate: 1.39, code: 'CAD' },
-        NZD: { sym: 'NZ$', rate: 1.68, code: 'NZD' },
-        INR: { sym: '\u20B9', rate: 84.5, code: 'INR' },
-        SGD: { sym: 'S$', rate: 1.34, code: 'SGD' },
-        JPY: { sym: '\u00A5', rate: 152, code: 'JPY' }
-      };
-
-      const sel = document.getElementById('hubCurrencySelect');
-      const hint = document.getElementById('fxHint');
-      const priceEls = document.querySelectorAll('.js-price');
-
-      function applyCurrency(code) {
-        const cfg = RATES[code] || RATES.USD;
-        priceEls.forEach(function (el) {
-          const usd = Number(el.getAttribute('data-usd')) || 0;
-          const suffix = el.getAttribute('data-suffix') || '';
-          if (code === 'USD') {
-            el.textContent = '$' + usd + ' USD' + suffix;
-          } else {
-            const converted = Math.round(usd * cfg.rate);
-            el.textContent = '~' + cfg.sym + converted.toLocaleString('en-US') + ' ' + cfg.code + suffix;
-          }
-        });
-        hint.textContent = code === 'USD'
-          ? 'Prices shown in USD. Switch currency in the top-right corner for local estimates; checkout converts automatically.'
-          : 'Showing approximate ' + cfg.code + ' equivalents (billed from USD with automatic local-currency checkout).';
-        try { localStorage.setItem('amx_hub_currency', code); } catch (e) {}
-      }
-
-      sel.addEventListener('change', function () { applyCurrency(sel.value); });
-      try {
-        const saved = localStorage.getItem('amx_hub_currency');
-        if (saved && RATES[saved]) {
-          sel.value = saved;
-          applyCurrency(saved);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script defer src="./hub.js"></script>
   <!-- Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "38266f12674044ca8f200afa70850aea"}'></script>
 </body>

@@ -25,4 +25,12 @@ export const CHECKOUT_CONFIG = {
   // SHA-256 hash of production post-purchase unlock code (trimmed uppercase)
   proUnlockCodeHash:
     "940350c499094e5a72d28e9968c28c678b5f259d946a987ea2e2f03329fe29ea",
+  crossLink: {
+    enabled: true,
+    url: "../stepmorph/",
+    title: "Same revision twice?",
+    body: "Turn this round of feedback into a repeatable client SOP.",
+    cta: "Build the SOP →",
+    newTab: false,
+  },
 };

@@ -24,4 +24,12 @@ export const CHECKOUT_CONFIG = {
   // SHA-256 hash of production post-purchase unlock code (trimmed uppercase)
   proUnlockCodeHash:
     "b78914cca57df5537ebd04f9c92fe337fd96acfc8b1f3163e4b694380f209b07",
+  crossLink: {
+    enabled: true,
+    url: "../pinrelay/",
+    title: "Proposal out, client wants changes?",
+    body: "Collect exact visual feedback on one board instead of 40 emails.",
+    cta: "Open PinRelay →",
+    newTab: false,
+  },
 };

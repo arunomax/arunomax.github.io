@@ -7,6 +7,7 @@ import {
   OA_PREP_PRESETS_USD,
   clonePresets,
   calculateAllPlatforms,
+  calculateReverseForPlatform,
   round2,
 } from "./engine.js";
 
@@ -79,6 +80,7 @@ function showToast(msg) {
 
 function fmtMoney(val, currencyCode) {
   const sym = CURRENCIES[currencyCode]?.symbol || "$";
+  if (!Number.isFinite(val)) return `${sym}0.00`;
   const rounded = round2(val);
   const abs = Math.abs(rounded).toFixed(2);
   return rounded < 0 ? `-${sym}${abs}` : `${sym}${abs}`;
@@ -129,6 +131,8 @@ function renderSavedSkus() {
 const PLATFORM_IDS = ["etsy", "amazon", "shopify", "tiktok", "ebay"];
 const cardRefs = {};
 
+// Build each platform card ONCE. The fee drawer (<details> + inputs) is never rebuilt,
+// so typing in it keeps focus, caret and open state. Only head badges / hero / metrics update.
 function buildCard(id) {
   const preset = state.presets[id];
   const card = createEl("article", "p-card");
@@ -152,6 +156,7 @@ function buildCard(id) {
   const body = createEl("div", "fee-drawer-body");
   const syncers = [];
 
+  // Handlers read state.presets[id] at event time so they survive Reset / OA example (which replace presets).
   const addNumber = (labelText, key, { step, min = "0", max }) => {
     const label = createEl("label", "", labelText);
     const input = createEl("input");
@@ -166,6 +171,7 @@ function buildCard(id) {
     });
     label.appendChild(input);
     body.appendChild(label);
+    // Never overwrite the field the user is typing in.
     syncers.push(() => {
       if (document.activeElement !== input) input.value = state.presets[id][key];
     });
@@ -216,8 +222,277 @@ function buildCard(id) {
   return card;
 }
 
+function renderMarginRescue(results, fxRate) {
+  const panel = document.getElementById("marginRescuePanel");
+  if (!panel) return;
+  panel.replaceChildren();
+
+  const cur = state.inputs.currency;
+  const okResults = results.filter((r) => r.status === "ok" && Number.isFinite(r.netProfit));
+  const sorted = [...results].sort((a, b) => {
+    const aOk = a.status === "ok" && Number.isFinite(a.netProfit);
+    const bOk = b.status === "ok" && Number.isFinite(b.netProfit);
+    if (!aOk && !bOk) return 0;
+    if (!aOk) return 1;
+    if (!bOk) return -1;
+    return b.netProfit - a.netProfit;
+  });
+
+  const hasLoss = results.some(
+    (r) => r.status === "impossible" || (Number.isFinite(r.netProfit) && r.netProfit < 0)
+  );
+  const bestMargin = okResults.length
+    ? Math.max(...okResults.map((r) => (Number.isFinite(r.netMarginPct) ? r.netMarginPct : 0)))
+    : 0;
+  const allHealthy =
+    okResults.length === results.length &&
+    okResults.every((r) => Number.isFinite(r.netMarginPct) && r.netMarginPct >= 20);
+  const needsRescue = hasLoss || bestMargin < 20;
+
+  panel.className = "rescue-panel";
+  if (hasLoss) {
+    panel.classList.add("rescue-danger");
+  } else if (needsRescue) {
+    panel.classList.add("rescue-alert");
+  }
+
+  const head = createEl("div", "rescue-head");
+  head.appendChild(createEl("span", "rescue-title", "5-Platform Net Profit / Unit"));
+  const statusBadge = createEl(
+    "span",
+    hasLoss ? "badge badge-bad" : needsRescue ? "badge badge-warn" : "badge",
+    hasLoss
+      ? "Margin Rescue: Loss Detected"
+      : needsRescue
+        ? "Margin Rescue: Below 20% Margin"
+        : allHealthy
+          ? "All Channels >= 20% Margin"
+          : "Best Channel >= 20% Margin"
+  );
+  head.appendChild(statusBadge);
+  panel.appendChild(head);
+
+  const maxAbs = Math.max(...okResults.map((r) => Math.abs(r.netProfit)), 0.01);
+  const bars = createEl("div", "profit-bars");
+
+  sorted.forEach((res) => {
+    const row = createEl("div", "pbar-row");
+    row.appendChild(createEl("span", "pbar-name", res.platformName));
+
+    const track = createEl("div", "pbar-track");
+    const fill = createEl("div", "pbar-fill");
+    let tone = "flat";
+    let widthPct = 0;
+    let valText = "Impossible";
+
+    if (res.status === "ok" && Number.isFinite(res.netProfit)) {
+      const margin = Number.isFinite(res.netMarginPct) ? res.netMarginPct : 0;
+      if (res.netProfit > 0) {
+        tone = margin >= 20 ? "good" : "warn";
+        widthPct = Math.max(4, Math.min(100, (res.netProfit / maxAbs) * 100));
+      } else if (res.netProfit < 0) {
+        tone = "bad";
+        widthPct = Math.max(4, Math.min(100, (Math.abs(res.netProfit) / maxAbs) * 100));
+      } else {
+        tone = "flat";
+        widthPct = 0;
+      }
+      valText = `${fmtMoney(res.netProfit, cur)} (${margin.toFixed(1)}%)`;
+    } else {
+      tone = "bad";
+      widthPct = 0;
+    }
+
+    fill.classList.add(tone);
+    fill.style.width = `${widthPct.toFixed(1)}%`;
+    track.appendChild(fill);
+    row.appendChild(track);
+
+    const valEl = createEl("span", `pbar-val ${tone}`, valText);
+    row.appendChild(valEl);
+    bars.appendChild(row);
+  });
+
+  panel.appendChild(bars);
+
+  if (!needsRescue) return;
+
+  const fixes = [];
+  if (state.inputs.mode === "forward") {
+    const totalRev = okResults.length ? okResults[0].totalRevenue : 0;
+    if (totalRev <= 0) {
+      const rev25 = calculateReverseForPlatform(
+        { ...state.inputs, targetMarginPct: 25 },
+        state.presets.shopify,
+        fxRate
+      );
+      if (rev25.status === "ok" && Number.isFinite(rev25.requiredPrice) && rev25.requiredPrice > 0) {
+        fixes.push({
+          lead: "Starting price:",
+          text: `Price at ${fmtMoney(rev25.requiredPrice, cur)} on Shopify (lowest fee channel) to hit a 25% net margin.`,
+        });
+      } else {
+        fixes.push({
+          lead: "Add selling price:",
+          text: `Enter a selling price above ${fmtMoney(0, cur)} to compute platform profit and margin fixes.`,
+        });
+      }
+      if (state.inputs.adSpend > 0) {
+        fixes.push({
+          lead: "Ad-spend stop:",
+          text: `Hold ad spend (${fmtMoney(state.inputs.adSpend, cur)}/unit) until your selling price covers unit costs.`,
+        });
+      }
+    } else if (okResults.length) {
+      const best = sorted.find((r) => r.status === "ok" && Number.isFinite(r.netProfit));
+      const worst = [...sorted].reverse().find((r) => r.status === "ok" && Number.isFinite(r.netProfit));
+
+      if (worst) {
+        const rev25 = calculateReverseForPlatform(
+          { ...state.inputs, targetMarginPct: 25 },
+          state.presets[worst.platformId],
+          fxRate
+        );
+        if (
+          rev25.status === "ok" &&
+          Number.isFinite(rev25.requiredPrice) &&
+          rev25.requiredPrice > state.inputs.sellingPrice
+        ) {
+          const lift = rev25.requiredPrice - state.inputs.sellingPrice;
+          fixes.push({
+            lead: "Price lift:",
+            text: `Raise ${worst.platformName} price by +${fmtMoney(lift, cur)} (to ${fmtMoney(rev25.requiredPrice, cur)}) to reach a 25% net margin.`,
+          });
+        } else if (rev25.status === "impossible") {
+          fixes.push({
+            lead: "Fee ceiling:",
+            text: `${worst.platformName} fees + return reserve block a 25% margin; disable extra fee toggles or trim return drag.`,
+          });
+        }
+
+        if (state.inputs.adSpend > 0) {
+          if (worst.profitBeforeAds <= 0) {
+            fixes.push({
+              lead: "Ad-spend stop:",
+              text: `Cut ${worst.platformName} ad spend (${fmtMoney(state.inputs.adSpend, cur)}/unit) and trim ${fmtMoney(Math.abs(worst.profitBeforeAds), cur)} from COGS/shipping; this SKU loses money before ads.`,
+            });
+          } else if (worst.netProfit < 0) {
+            const maxAd = Math.max(0, worst.profitBeforeAds);
+            const cut = Math.max(0, state.inputs.adSpend - maxAd);
+            fixes.push({
+              lead: "Ad-spend cap:",
+              text: `Cap ${worst.platformName} ad spend at ${fmtMoney(maxAd, cur)}/unit (cut ${fmtMoney(cut, cur)}) to stop losing money per order.`,
+            });
+          } else {
+            const maxAd20 = Math.max(0, worst.profitBeforeAds - worst.totalRevenue * 0.2);
+            fixes.push({
+              lead: "Ad-spend cap:",
+              text: `Cap ${worst.platformName} ad spend at ${fmtMoney(maxAd20, cur)}/unit (down from ${fmtMoney(state.inputs.adSpend, cur)}) to clear 20% net margin.`,
+            });
+          }
+        } else {
+          const shortfall20 = Math.max(0, worst.totalRevenue * 0.2 - worst.netProfit);
+          if (shortfall20 > 0) {
+            const targetCogs = Math.max(0, state.inputs.cogs - shortfall20);
+            fixes.push({
+              lead: "Unit-cost cap:",
+              text: `Trim ${fmtMoney(shortfall20, cur)} from unit cost/shipping (COGS target ${fmtMoney(targetCogs, cur)}) to clear 20% margin on ${worst.platformName}.`,
+            });
+          }
+        }
+
+        if (best && best.platformId !== worst.platformId && best.netProfit > worst.netProfit) {
+          const gain = best.netProfit - worst.netProfit;
+          fixes.push({
+            lead: "Channel shift:",
+            text: `Shift orders from ${worst.platformName} to ${best.platformName} for +${fmtMoney(gain, cur)}/unit (${best.netMarginPct.toFixed(1)}% vs ${worst.netMarginPct.toFixed(1)}% margin).`,
+          });
+        }
+      }
+    }
+  } else {
+    const impossible = results.filter((r) => r.status === "impossible");
+    if (impossible.length) {
+      const names = impossible.map((r) => r.platformName).join(", ");
+      fixes.push({
+        lead: "Unreachable margin:",
+        text: `${names} cannot hit ${state.inputs.targetMarginPct}% net margin under current fees + return reserve; lower target margin or disable extra fee toggles.`,
+      });
+    }
+    if (bestMargin < 20 && okResults.length) {
+      fixes.push({
+        lead: "Thin target:",
+        text: `Target margin is under 20%; raise Target Net Margin % to 20-25% to leave buffer for ad swings and returns.`,
+      });
+    }
+    if (okResults.length) {
+      const lowestPrice = [...okResults].sort((a, b) => a.requiredPrice - b.requiredPrice)[0];
+      fixes.push({
+        lead: "Lowest price channel:",
+        text: `${lowestPrice.platformName} hits your target at ${fmtMoney(lowestPrice.requiredPrice, cur)} (${fmtMoney(lowestPrice.netProfit, cur)}/unit net).`,
+      });
+    }
+  }
+
+  if (!fixes.length) return;
+
+  const box = createEl("div", "rescue-fixes");
+  box.appendChild(createEl("div", "rescue-fixes-label", "Margin Rescue Actions"));
+  const ul = createEl("ul", "rescue-list");
+  fixes.slice(0, 3).forEach((fix) => {
+    const li = document.createElement("li");
+    li.append(createEl("strong", "", `${fix.lead} `), document.createTextNode(fix.text));
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  panel.appendChild(box);
+}
+
+function renderDynamicProCopy(results, fxRate) {
+  const cur = state.inputs.currency;
+  const note = document.getElementById("proBreakEvenNote");
+  const validPositive = results
+    .filter((r) => r.status === "ok" && Number.isFinite(r.netProfit) && r.netProfit > 0)
+    .sort((a, b) => b.netProfit - a.netProfit);
+
+  if (note) {
+    if (validPositive.length) {
+      const top = validPositive[0];
+      const safeFx = Number.isFinite(fxRate) && fxRate > 0 ? fxRate : 1;
+      const lifetimeInCur = 48 * safeFx;
+      const units = Math.max(1, Math.ceil(lifetimeInCur / top.netProfit));
+      const salesPhrase = units === 1 ? "1 sale pays" : `${units} sales pay`;
+      note.textContent = `At ${fmtMoney(top.netProfit, cur)} net profit/unit (${top.platformName}), ${salesPhrase} for Lifetime ($48 USD).`;
+      note.classList.remove("hidden");
+    } else {
+      note.textContent = "";
+      note.classList.add("hidden");
+    }
+  }
+
+  const upsellSub = document.getElementById("upsellSubtext");
+  if (upsellSub) {
+    const worstLoss = results
+      .filter(
+        (r) =>
+          state.inputs.mode === "forward" &&
+          r.status === "ok" &&
+          r.totalRevenue > 0 &&
+          Number.isFinite(r.netProfit) &&
+          r.netProfit < 0
+      )
+      .sort((a, b) => a.netProfit - b.netProfit)[0];
+
+    if (worstLoss) {
+      upsellSub.textContent = `Losing ${fmtMoney(Math.abs(worstLoss.netProfit), cur)}/unit on ${worstLoss.platformName}. Save every product locally and export all 5 platforms to CSV. $48 USD Lifetime or $18 USD/mo.`;
+    } else {
+      upsellSub.textContent = "Save every product locally and export pricing sheets. $48 USD Lifetime or $18 USD/mo.";
+    }
+  }
+}
+
 function renderResults() {
-  const { results, bestId } = calculateAllPlatforms(state.inputs, state.presets, state.fxRates);
+  const { results, bestId, fxRate } = calculateAllPlatforms(state.inputs, state.presets, state.fxRates);
   const grid = document.getElementById("cardsGrid");
   if (!grid.children.length) {
     PLATFORM_IDS.forEach((id) => grid.appendChild(buildCard(id)));
@@ -229,6 +504,7 @@ function renderResults() {
     const preset = state.presets[res.platformId];
     refs.card.className = res.platformId === bestId ? "p-card best" : "p-card";
 
+    // Badges
     refs.badges.replaceChildren();
     if (res.platformId === bestId) {
       refs.badges.appendChild(createEl("span", "badge", state.inputs.mode === "reverse" ? "Lowest Price" : "Best Margin"));
@@ -238,6 +514,7 @@ function renderResults() {
       refs.badges.appendChild(createEl("span", "badge badge-oa", "OA Flip"));
     }
 
+    // Hero Metric
     const hero = refs.hero;
     hero.replaceChildren();
     if (res.status === "impossible") {
@@ -256,6 +533,7 @@ function renderResults() {
       hero.appendChild(createEl("div", "p-sub", `Net Margin: ${res.netMarginPct.toFixed(1)}%${roiSuffix}`));
     }
 
+    // Metrics breakdown
     const list = refs.list;
     list.replaceChildren();
     const addRow = (label, val, extraClass = "") => {
@@ -288,6 +566,8 @@ function renderResults() {
     refs.syncDrawer();
   });
 
+  renderMarginRescue(results, fxRate);
+  renderDynamicProCopy(results, fxRate);
   updateProBadge();
   syncScenarioToggles();
 }

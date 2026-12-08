@@ -20,11 +20,12 @@ export const CHECKOUT_CONFIG = {
   devUnlockCode: "REALMARGIN-PRO-TEST", // Localhost-only (gated in app.js)
   // SHA-256 hash of production post-purchase unlock code (shown on Stripe confirmation screen)
   proUnlockCodeHash: "20a0cd483fb6bb4dbe39a46520cb276946e1b60c9d4233898638730fd058d529",
+  // Cross-link to the sibling tool on the live hub (/realmargincalc/ -> /listingstudio/).
   crossLink: {
-    enabled: false,
-    url: "../listing-studio/index.html",
-    title: "Margin looks good? Now make the listing sell.",
-    body: "Check your title truncation, tags and SEO score in ListingStudio.",
+    enabled: true,
+    url: "../listingstudio/",
+    title: "Margin looks good? Now make it sell.",
+    body: "Check title truncation, tags and SEO score in ListingStudio before you publish.",
     cta: "Open ListingStudio →",
     newTab: false,
   },

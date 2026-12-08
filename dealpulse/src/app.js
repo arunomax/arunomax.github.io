@@ -13,7 +13,7 @@ function createSampleProposal() {
     readerTheme: "dark",
     watermark: "",
     primaryCtaLabel: "Approve & Pay 50% Deposit",
-    primaryCtaUrl: "https://cal.com/",
+    primaryCtaUrl: "",
     secondaryCtaLabel: "Ask a Question",
     secondaryCtaUrl: "mailto:support@arunomaxlabs.com?subject=Question%20about%20Q2%20Proposal",
     slides: [
@@ -116,6 +116,41 @@ export function validateSafeUrl(raw) {
       reason: "Enter a full URL starting with https://, http://, or mailto:.",
     };
   }
+}
+
+// Reject empty or generic placeholder cal.com root URL
+function isPlaceholderCtaUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return true;
+  return /^https?:\/\/(www\.)?cal\.com\/?$/i.test(trimmed);
+}
+
+function renderCrossLink() {
+  const cfg = CHECKOUT_CONFIG.crossLink;
+  const bar = $("crossLinkBar");
+  if (!bar) return;
+  if (!cfg || !cfg.enabled || !cfg.url) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.replaceChildren();
+  const text = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = cfg.title;
+  const span = document.createElement("span");
+  span.textContent = cfg.body;
+  text.append(strong, span);
+  const link = document.createElement("a");
+  link.className = "btn btn-primary";
+  link.id = "crossLinkCta";
+  link.textContent = cfg.cta;
+  link.href = cfg.url;
+  if (cfg.newTab) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  bar.append(text, link);
+  bar.classList.remove("hidden");
 }
 
 function isLocalhost() {
@@ -405,7 +440,7 @@ function renderReader() {
   const primaryLink = $("primaryCtaLink");
   const primaryCheck = validateSafeUrl(prop.primaryCtaUrl);
   primaryLink.textContent = prop.primaryCtaLabel || "Approve Quote";
-  if (primaryCheck.valid && primaryCheck.safeUrl) {
+  if (primaryCheck.valid && primaryCheck.safeUrl && !isPlaceholderCtaUrl(primaryCheck.safeUrl)) {
     primaryLink.href = primaryCheck.safeUrl;
     primaryLink.classList.remove("hidden");
   } else {
@@ -682,7 +717,7 @@ function wireEvents() {
       readerTheme: "dark",
       watermark: "",
       primaryCtaLabel: "Approve Quote",
-      primaryCtaUrl: "https://cal.com/",
+      primaryCtaUrl: "",
       secondaryCtaLabel: "Ask a Question",
       secondaryCtaUrl: "mailto:support@arunomaxlabs.com",
       slides: [
@@ -861,6 +896,14 @@ function wireEvents() {
     if (!res.valid) {
       errEl.textContent = res.reason;
       errEl.classList.remove("hidden");
+      return;
+    }
+    if (res.safeUrl && isPlaceholderCtaUrl(res.safeUrl)) {
+      errEl.textContent = "Replace generic https://cal.com/ with your own booking, payment, or mailto: link.";
+      errEl.classList.remove("hidden");
+      getActiveProposal().primaryCtaUrl = res.safeUrl;
+      saveState();
+      renderReader();
       return;
     }
     errEl.classList.add("hidden");
@@ -1079,6 +1122,19 @@ function wireEvents() {
   // Export Standalone HTML
   $("exportHtmlBtn").addEventListener("click", () => {
     const prop = getActiveProposal();
+    const primaryCheck = validateSafeUrl(prop.primaryCtaUrl);
+    if (!primaryCheck.valid || isPlaceholderCtaUrl(primaryCheck.safeUrl)) {
+      const errEl = $("primaryUrlError");
+      errEl.textContent = !primaryCheck.valid
+        ? primaryCheck.reason
+        : "Add your own Primary CTA URL (e.g. https://cal.com/your-link or mailto:) before exporting.";
+      errEl.classList.remove("hidden");
+      const brandTab = document.querySelector('.builder-tab[data-btab="brand"]');
+      if (brandTab) brandTab.click();
+      $("primaryCtaUrlInput").focus();
+      showToast("Set a valid Primary CTA URL before exporting.");
+      return;
+    }
     const html = buildStandaloneHtml(prop);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -1114,6 +1170,7 @@ function wireEvents() {
 // Init
 loadState();
 wireEvents();
+renderCrossLink();
 renderProposalSwitcher();
 renderBuilderFields();
 renderReader();

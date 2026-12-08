@@ -146,7 +146,7 @@ export async function renderAnnotatedPngBlob(board, { isPro = false } = {}) {
 
   // Subtle corner watermark on Free tier; completely unbranded on Pro
   if (!isPro) {
-    const wmText = "Annotated with PinRelay · arunomax.github.io/pinrelay";
+    const wmText = "Annotated with PinRelay · https://arunomaxlabs.com/pinrelay/";
     ctx.font = "600 13px system-ui, -apple-system, sans-serif";
     const textW = ctx.measureText(wmText).width;
     const boxW = textW + 20;
@@ -253,7 +253,7 @@ export function buildClientReviewHtml(board, { isPro = false } = {}) {
   const title = escapeHtml(safeBoard.name);
   const footerNote = isPro
     ? "Standalone Client Review Pack · Zero login required"
-    : "Generated with PinRelay (Free Preview) · arunomax.github.io/pinrelay";
+    : "Generated with PinRelay (Free Preview) · https://arunomaxlabs.com/pinrelay/";
 
   return `<!DOCTYPE html>
 <html lang="en">

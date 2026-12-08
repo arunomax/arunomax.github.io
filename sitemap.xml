@@ -2,31 +2,59 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://arunomaxlabs.com/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/realmargincalc/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/freelancer-rate-calc/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/listingstudio/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/pinrelay/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/stepmorph/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/dealpulse/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/realmargincalc-vs-sellerboard-helium10/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/pinrelay-vs-markup-bugherd/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/stepmorph-vs-tango-scribe/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/dealpulse-vs-docsend-pandadoc/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/listingstudio-vs-helium10-junglescout/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/compare/freelancer-rate-calc-vs-bonsai-clockify/</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://arunomaxlabs.com/compare/etsy-fba-profit-calculator/</loc>
@@ -51,5 +79,17 @@
   <url>
     <loc>https://arunomaxlabs.com/compare/freelance-hourly-rate-calculator/</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/privacy/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/terms/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://arunomaxlabs.com/refunds/</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>

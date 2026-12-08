@@ -4,26 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'self' blob:; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>DealPulse — Interactive Proposal, Quote &amp; Media Kit Reader with Approve/Pay Bar</title>
   <meta name="description" content="Turn any proposal, quote, media kit, or slide deck into a clean mobile-ready interactive reader with live page-dwell heatmap and a sticky Approve, Book, or Pay Deposit bar — 100% in your browser.">
   <link rel="canonical" href="https://arunomaxlabs.com/dealpulse/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ArunoMax Labs">
   <meta property="og:title" content="DealPulse — Interactive Proposal, Quote &amp; Media Kit Reader with Approve/Pay Bar">
   <meta property="og:description" content="Turn any proposal, quote, media kit, or slide deck into a clean mobile-ready interactive reader with live page-dwell heatmap and a sticky Approve, Book, or Pay Deposit bar — 100% in your browser.">
   <meta property="og:url" content="https://arunomaxlabs.com/dealpulse/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://arunomaxlabs.com/assets/og/dealpulse.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DealPulse — Interactive Proposal, Quote &amp; Media Kit Reader by ArunoMax Labs">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DealPulse — Interactive Proposal, Quote &amp; Media Kit Reader with Approve/Pay Bar">
   <meta name="twitter:description" content="Turn any proposal, quote, media kit, or slide deck into a clean mobile-ready interactive reader with live page-dwell heatmap and a sticky Approve, Book, or Pay Deposit bar — 100% in your browser.">
+  <meta name="twitter:image" content="https://arunomaxlabs.com/assets/og/dealpulse.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": "https://arunomaxlabs.com/dealpulse/#app",
     "name": "DealPulse — Interactive Proposal, Quote & Media Kit Reader with Approve/Pay Bar",
     "description": "Turn any proposal, quote, media kit, or slide deck into a clean mobile-ready interactive reader with live page-dwell heatmap and a sticky Approve, Book, or Pay Deposit bar — 100% in your browser.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web Browser",
     "url": "https://arunomaxlabs.com/dealpulse/",
+    "image": "https://arunomaxlabs.com/assets/og/dealpulse.png",
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
   }
   </script>
@@ -114,7 +124,7 @@
               </div>
               <div class="sticky-cta-actions">
                 <a id="secondaryCtaLink" class="cta-secondary" href="mailto:support@arunomaxlabs.com" target="_blank" rel="noopener noreferrer">Ask a Question</a>
-                <a id="primaryCtaLink" class="cta-primary" href="https://cal.com/" target="_blank" rel="noopener noreferrer">Approve &amp; Pay 50% Deposit</a>
+                <a id="primaryCtaLink" class="cta-primary hidden" target="_blank" rel="noopener noreferrer">Approve &amp; Pay 50% Deposit</a>
               </div>
               <div id="readerPoweredBadge" class="powered-badge">Delivered via DealPulse</div>
             </div>
@@ -174,7 +184,7 @@
 
             <div class="field">
               <label for="primaryCtaUrlInput">Primary CTA URL (<code>https://</code>, <code>http://</code>, or <code>mailto:</code>)</label>
-              <input type="text" id="primaryCtaUrlInput" placeholder="https://cal.com/your-link or mailto:you@domain.com">
+              <input type="text" id="primaryCtaUrlInput" placeholder="https://cal.com/your-link">
               <div id="primaryUrlError" class="url-error hidden" role="alert"></div>
             </div>
 
@@ -258,6 +268,8 @@
       <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
     </section>
 
+    <aside id="crossLinkBar" class="cross-link hidden" aria-label="Related tool"></aside>
+
     <footer class="footer">
       <span>DealPulse — 100% browser-local interactive proposal, quote &amp; media kit reader.</span>
       <span>More free tools: <a href="../freelancer-rate-calc/">Freelancer Rate Calc</a> · <a href="../pinrelay/">PinRelay</a> · <a href="../stepmorph/">StepMorph</a> · <a href="../realmargincalc/">RealMarginCalc</a> · <a href="../listingstudio/">ListingStudio</a> · <a href="../compare/docsend-alternative-proposal-reader/">Comparison Guide</a></span>
@@ -278,7 +290,7 @@
           <h4>90-Day Pass — $29 USD one-time</h4>
           <span class="badge-pro">Best Value</span>
         </div>
-        <p class="plan-desc">Pay once for unlimited local proposals, custom brand watermark labels, and clean unbranded standalone HTML exports.</p>
+        <p class="plan-desc">Pay once for unlimited local proposals, custom watermarks, and unbranded HTML exports. About 2 months of Closer Pro ($14/mo = $28, $42 at month 3).</p>
         <div class="plan-actions">
           <button type="button" id="checkoutPassBtn" class="btn btn-pro">Unlock 90-Day Pass — $29 USD</button>
         </div>

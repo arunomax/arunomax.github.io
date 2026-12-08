@@ -114,9 +114,10 @@ export const DEFAULT_SAMPLE_INPUTS = {
   adSpend: 5.00,
   returnReservePct: 4.0,
   oaFlip: false,
-  prepInboundFee: 2.0,
+  prepInboundFee: 2.0, // per unit, in selected currency; only applied to Amazon when oaFlip is on
 };
 
+// Amazon OA (online arbitrage) flip example: $15 buy cost -> $39 sale.
 export const OA_FLIP_EXAMPLE = {
   skuName: "OA Flip Example (sample)",
   mode: "forward",
@@ -132,6 +133,7 @@ export const OA_FLIP_EXAMPLE = {
 
 export const OA_PREP_PRESETS_USD = [1.5, 2.0, 2.5, 3.0];
 
+// Per-unit prep/inbound cost: only for the Amazon column while OA Flip mode is on.
 export function getPrepInbound(inputs, platform) {
   if (!inputs.oaFlip || !platform || platform.id !== "amazon") return 0;
   return Math.max(0, Number(inputs.prepInboundFee) || 0);
@@ -186,6 +188,7 @@ export function calculateForwardForPlatform(inputs, platform, fxRate) {
   const netMarginPct = R > 0 ? (netProfit / R) * 100 : 0;
   const breakEvenRoas = PbeforeAds > 0 ? R / PbeforeAds : null;
   const breakEvenCpa = PbeforeAds > 0 ? PbeforeAds : null;
+  // Cash ROI% = profit / cash you put in up front (buy cost + prep/inbound). Only meaningful in OA mode.
   const cashOutlay = Ccogs + Cprep;
   const cashRoiPct = platform.id === "amazon" && inputs.oaFlip && cashOutlay > 0 ? (netProfit / cashOutlay) * 100 : null;
 
@@ -240,6 +243,7 @@ export function calculateReverseForPlatform(inputs, platform, fxRate) {
 
   let Rstar = fixedCostSum / D;
 
+  // Amazon minimum referral fee branch check
   if (fMin > 0 && Rstar * fTotalPct < fMin) {
     const Dmin = 1 - rRet - mTarget;
     if (Dmin <= 0) {
@@ -289,6 +293,7 @@ export function calculateAllPlatforms(inputs, presets, fxRates) {
       : calculateForwardForPlatform(inputs, platform, fxRate);
   });
 
+  // Identify highest-margin (or lowest required price in reverse mode) profitable platform
   let bestId = null;
   if (inputs.mode === "forward") {
     let maxMargin = -Infinity;

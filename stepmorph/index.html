@@ -4,26 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>StepMorph — Turn Screen Recordings &amp; Screenshots into Editable Step-by-Step Guides</title>
   <meta name="description" content="Turn .mp4/.webm screen recordings or screenshots into editable step-by-step SOPs and interactive click-through demos 100% locally in your browser — with free Markdown export, 1-step image swap, and privacy blur.">
   <link rel="canonical" href="https://arunomaxlabs.com/stepmorph/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ArunoMax Labs">
   <meta property="og:title" content="StepMorph — Turn Screen Recordings &amp; Screenshots into Editable Step-by-Step Guides">
   <meta property="og:description" content="Turn .mp4/.webm screen recordings or screenshots into editable step-by-step SOPs and interactive click-through demos 100% locally in your browser — with free Markdown export, 1-step image swap, and privacy blur.">
   <meta property="og:url" content="https://arunomaxlabs.com/stepmorph/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://arunomaxlabs.com/assets/og/stepmorph.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="StepMorph — Editable Step-by-Step Guides &amp; Clickable Demos by ArunoMax Labs">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="StepMorph — Turn Screen Recordings &amp; Screenshots into Editable Step-by-Step Guides">
   <meta name="twitter:description" content="Turn .mp4/.webm screen recordings or screenshots into editable step-by-step SOPs and interactive click-through demos 100% locally in your browser — with free Markdown export, 1-step image swap, and privacy blur.">
+  <meta name="twitter:image" content="https://arunomaxlabs.com/assets/og/stepmorph.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": "https://arunomaxlabs.com/stepmorph/#app",
     "name": "StepMorph — Turn Screen Recordings & Screenshots into Editable Step-by-Step Guides",
     "description": "Turn .mp4/.webm screen recordings or screenshots into editable step-by-step SOPs and interactive click-through demos 100% locally in your browser — with free Markdown export, 1-step image swap, and privacy blur.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web Browser",
     "url": "https://arunomaxlabs.com/stepmorph/",
+    "image": "https://arunomaxlabs.com/assets/og/stepmorph.png",
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
   }
   </script>
@@ -35,7 +45,7 @@
       <div class="brand">
         <a href="../" class="back-link">&larr; ArunoMax Labs</a>
         <h1>StepMorph</h1>
-        <p>Turn screen recordings &amp; screenshots into editable SOPs and interactive click-through demos — 100% in your browser.</p>
+        <p>Turn screen recordings or screenshots into editable step-by-step guides and clickable demos — all in your browser. Swap one frame instead of re-recording. Blur private info before you share.</p>
       </div>
       <div class="controls-bar">
         <div class="guide-switcher" aria-label="Guide library selector">
@@ -263,6 +273,8 @@
       </div>
       <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
     </section>
+
+    <aside id="crossLinkBar" class="cross-link no-print hidden" aria-label="Related tool"></aside>
 
     <footer class="footer no-print">
       <span>StepMorph — 100% browser-local video/screenshot SOP &amp; clickable walkthrough builder.</span>

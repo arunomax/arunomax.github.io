@@ -410,8 +410,37 @@ function bindEvents() {
   });
 }
 
+function renderCrossLink() {
+  const cfg = CHECKOUT_CONFIG.crossLink;
+  const bar = document.getElementById("crossLinkBar");
+  if (!bar) return;
+  if (!cfg || !cfg.enabled || !cfg.url) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.replaceChildren();
+  const text = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = cfg.title;
+  const span = document.createElement("span");
+  span.textContent = cfg.body;
+  text.append(strong, span);
+  const link = document.createElement("a");
+  link.className = "btn btn-primary";
+  link.id = "crossLinkCta";
+  link.textContent = cfg.cta;
+  link.href = cfg.url;
+  if (cfg.newTab) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  bar.append(text, link);
+  bar.classList.remove("hidden");
+}
+
 loadPersistence();
 syncInputsToDom();
 bindEvents();
+renderCrossLink();
 renderSavedScenarios();
 render();

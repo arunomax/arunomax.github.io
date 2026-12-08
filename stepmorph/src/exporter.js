@@ -188,7 +188,7 @@ export async function buildStandaloneInteractiveHtml(guide, { isPro = false } = 
   const safeSubtitle = escapeHtml(payload.subtitle);
   const footerBadge = isPro
     ? ""
-    : `<div class="foot">Made with <a href="https://arunomax.github.io/stepmorph/" target="_blank" rel="noopener noreferrer">StepMorph</a> · Offline interactive guide</div>`;
+    : `<div class="foot">Made with <a href="https://arunomaxlabs.com/stepmorph/" target="_blank" rel="noopener noreferrer">StepMorph</a> · Offline interactive guide</div>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
