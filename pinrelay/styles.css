@@ -787,16 +787,26 @@ select:focus {
   .topbar {
     padding: 12px;
   }
+  .controls-bar {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
   .board-name-input {
     min-width: 0;
     width: 100%;
   }
   .board-switcher {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
   }
   .board-switcher select {
-    flex: 1;
-    max-width: none;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   .unlock-row {
     flex-direction: column;
