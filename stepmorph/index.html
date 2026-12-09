@@ -84,10 +84,22 @@
         <span>Drop an <code>.mp4</code> / <code>.webm</code> recording or screenshots here · Press <strong>Ctrl+V</strong> to paste · Drag an image onto any step for <strong>1-Step Swap</strong></span>
       </div>
       <div class="import-actions">
+        <button type="button" id="toggleTemplatesBtn" class="btn btn-sm btn-templates" aria-expanded="true" aria-controls="templatesPanel">Templates (5)</button>
         <button type="button" id="pickVideoBtn" class="btn btn-sm">Import Video (.mp4/.webm)</button>
         <button type="button" id="pickScreenshotsBtn" class="btn btn-sm">+ Import Screenshots</button>
         <button type="button" id="addBlankStepBtn" class="btn btn-ghost btn-sm">+ Blank Step</button>
       </div>
+    </section>
+
+    <section id="templatesPanel" class="panel templates-panel no-print" aria-label="Start from a free SOP template">
+      <div class="templates-head">
+        <div class="templates-head-text">
+          <strong>Start from a Free SOP Template</strong>
+          <span class="templates-sub">Click any 4-step template to load an editable local guide — zero blank-page setup.</span>
+        </div>
+        <button type="button" id="collapseTemplatesBtn" class="btn btn-ghost btn-sm" aria-expanded="true" aria-controls="templatesGrid">Hide Templates</button>
+      </div>
+      <div id="templatesGrid" class="templates-grid" role="group" aria-label="Free SOP starter templates"></div>
     </section>
 
     <section id="videoPanel" class="panel video-panel hidden no-print" aria-label="In-browser video frame extractor">
@@ -130,6 +142,14 @@
     </section>
 
     <main>
+      <div id="exportBlurTrustBanner" class="blur-trust-callout no-print hidden" role="note" aria-label="Privacy blur export notice">
+        <div class="blur-trust-copy">
+          <span class="blur-trust-badge">Privacy Notice</span>
+          <span>Free exports use a visual CSS blur mask (underlying image pixels stay in the file). Pro permanently pixelates and burns redactions into exported frames.</span>
+        </div>
+        <button type="button" id="exportBlurUpgradeBtn" class="btn btn-sm btn-trust-upgrade">Upgrade for Permanent Blur</button>
+      </div>
+
       <!-- PRINT-ONLY HEADER -->
       <div class="print-only-header">
         <h1 id="printGuideTitle"></h1>
@@ -250,7 +270,11 @@
                   <span id="blurCountTag" class="quota-tag">0 boxes</span>
                 </div>
                 <div id="blurBoxesList" class="blur-boxes-list"></div>
-                <p class="helper-note" id="blurExportNote">Free exports display visual blur masks. Pro permanently pixelates &amp; burns redactions into exported Canvas frames.</p>
+                <div id="editorBlurTrustCallout" class="blur-trust-callout blur-trust-compact hidden" role="note">
+                  <p>Free exports use a visual CSS blur mask (underlying image pixels stay in the file). Pro permanently pixelates and burns redactions into exported frames.</p>
+                  <button type="button" id="editorBlurUpgradeBtn" class="btn btn-sm btn-trust-upgrade">Upgrade for Permanent Blur</button>
+                </div>
+                <p class="helper-note" id="blurExportNote">Switch to Privacy Blur (Drag) above to mask sensitive emails, keys, or balances.</p>
               </div>
             </div>
 
@@ -268,8 +292,8 @@
 
     <section class="upsell-bar no-print" id="upsellBar">
       <div>
-        <strong>Unlock Unlimited Guides, Unbranded HTML/PDF Exports &amp; Permanent Blur Burn-In</strong>
-        <p>Free includes 5 local guides &amp; unlimited Markdown copy. Upgrade with Solo Starter Pack ($49 USD one-time) or Creator Pro ($16 USD/mo).</p>
+        <strong>Unlimited Guides, Unbranded Exports, Permanent Blur</strong>
+        <p>Free covers 5 local guides and unlimited Markdown copy. Upgrade once with Solo Starter Pack ($49 USD one-time) or Creator Pro ($16 USD/mo).</p>
       </div>
       <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
     </section>
@@ -280,6 +304,22 @@
       <span>StepMorph — 100% browser-local video/screenshot SOP &amp; clickable walkthrough builder.</span>
       <span>More free tools: <a href="../pinrelay/">PinRelay</a> · <a href="../dealpulse/">DealPulse</a> · <a href="../freelancer-rate-calc/">Freelancer Rate Calc</a> · <a href="../realmargincalc/">RealMarginCalc</a> · <a href="../listingstudio/">ListingStudio</a> · <a href="../compare/step-by-step-guide-builder/">Comparison Guide</a></span>
       <span>&copy; 2026 ArunoMax Labs · <a href="../">All Tools</a> · <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></span>
+      <div class="listed-on" role="group" aria-label="Listed on tool directories">
+        <span class="listed-on__label">Listed On</span>
+        <a class="dir-badge" href="https://twelve.tools" target="_blank" rel="noopener" aria-label="Featured on Twelve Tools">
+          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="2.5" r="1.2"/><circle cx="8" cy="2.5" r="1.2"/><circle cx="13" cy="2.5" r="1.2"/><circle cx="3" cy="6.5" r="1.2"/><circle cx="8" cy="6.5" r="1.2"/><circle cx="13" cy="6.5" r="1.2"/><circle cx="3" cy="10.5" r="1.2"/><circle cx="8" cy="10.5" r="1.2"/><circle cx="13" cy="10.5" r="1.2"/><circle cx="3" cy="14.5" r="1.2"/><circle cx="8" cy="14.5" r="1.2"/><circle cx="13" cy="14.5" r="1.2"/></g></svg>
+          <span>Twelve Tools</span>
+        </a>
+        <a class="dir-badge" href="https://fazier.com" target="_blank" rel="noopener" aria-label="Featured on Fazier">
+          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1.2l1.75 4.35L14.1 7.3l-4.35 1.75L8 13.4 6.25 9.05 1.9 7.3l4.35-1.75z"/></svg>
+          <span>Fazier</span>
+        </a>
+        <!-- LaunchIgniter: swap href to https://launchigniter.com/product/<slug>?ref=badge-<slug> once the product draft in /submit assigns the slug -->
+        <a class="dir-badge" href="https://launchigniter.com" target="_blank" rel="noopener" aria-label="Featured on LaunchIgniter">
+          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.3 1.2L4 8.7h3.1L6.4 14.8l5.6-8H8.8z"/></svg>
+          <span>LaunchIgniter</span>
+        </a>
+      </div>
     </footer>
   </div>
 
@@ -290,27 +330,70 @@
         <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
       </div>
 
-      <div class="plan-box plan-featured">
-        <div class="plan-head">
-          <h4>Solo Starter Pack — $49 USD one-time</h4>
-          <span class="badge-pro">Best Value</span>
-        </div>
-        <p class="plan-desc">Pay once for unlimited saved guides, clean unbranded Interactive HTML &amp; PDF exports, and permanent pixel-level Privacy Blur burn-in.</p>
-        <div class="plan-actions">
-          <button type="button" id="checkoutStarterPackBtn" class="btn btn-pro">Unlock Solo Starter Pack — $49 USD</button>
-        </div>
-        <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
+      <p id="proDynamicCallout" class="pro-dynamic-callout"></p>
+
+      <div class="pro-compare-wrap" aria-label="Free versus Pro feature comparison">
+        <table class="pro-compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Free</th>
+              <th scope="col" class="col-pro">Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Local-only privacy</td>
+              <td>✓</td>
+              <td class="col-pro">✓</td>
+            </tr>
+            <tr>
+              <td>Saved guides</td>
+              <td>5</td>
+              <td class="col-pro">Unlimited</td>
+            </tr>
+            <tr>
+              <td>HTML &amp; PDF exports</td>
+              <td>Branded</td>
+              <td class="col-pro">Unbranded</td>
+            </tr>
+            <tr>
+              <td>5 SOP starter templates</td>
+              <td>✓</td>
+              <td class="col-pro">✓</td>
+            </tr>
+            <tr>
+              <td>Privacy blur</td>
+              <td>Visual mask</td>
+              <td class="col-pro">Permanent burn-in</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="plan-box">
-        <div class="plan-head">
-          <h4>Creator Pro — $16 USD / month</h4>
+      <div class="plan-grid">
+        <div class="plan-box plan-featured">
+          <div class="plan-head">
+            <h4>Solo Starter Pack — $49 USD one-time</h4>
+            <span class="badge-pro">Best Value</span>
+          </div>
+          <p class="plan-desc">Pay once for unlimited saved guides, unbranded HTML &amp; PDF exports, and permanent privacy blur burn-in. About 3 months of Creator Pro ($16/mo = $48). Pay once, keep it.</p>
+          <div class="plan-actions">
+            <button type="button" id="checkoutStarterPackBtn" class="btn btn-pro">Unlock Solo Starter Pack — $49 USD</button>
+          </div>
+          <p class="pay-methods-note">Apple Pay · Google Pay · Card · Link · UPI · Afterpay · Klarna · 14-day guarantee</p>
         </div>
-        <p class="plan-desc">All StepMorph Pro features — unlimited guides, unbranded client-ready HTML click-demos, clean PDFs, and permanent privacy blur burn-in — billed monthly.</p>
-        <div class="plan-actions">
-          <button type="button" id="checkoutCreatorProBtn" class="btn">Start Creator Pro — $16 USD/mo</button>
+
+        <div class="plan-box">
+          <div class="plan-head">
+            <h4>Creator Pro — $16 USD / month</h4>
+          </div>
+          <p class="plan-desc">Unlimited guides, unbranded client-ready HTML demos, clean PDFs, and permanent privacy blur burn-in. Billed monthly, cancel anytime.</p>
+          <div class="plan-actions">
+            <button type="button" id="checkoutCreatorProBtn" class="btn">Start Creator Pro — $16 USD/mo</button>
+          </div>
+          <p class="pay-methods-note">Billed monthly, cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
         </div>
-        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
       </div>
 
       <div id="proUnlockedBox" class="plan-box hidden">

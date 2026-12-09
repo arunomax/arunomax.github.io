@@ -113,14 +113,14 @@ function drawAppShell(ctx, width, height, urlText, activeNav) {
   ctx.fillStyle = "#081222";
   ctx.font = "800 13px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("AK", 44, height - 47);
+  ctx.fillText("OA", 44, height - 47);
   ctx.textAlign = "left";
   ctx.fillStyle = "#e2e8f0";
   ctx.font = "600 13px system-ui, -apple-system, sans-serif";
   ctx.fillText("Operations Admin", 68, height - 54);
   ctx.fillStyle = "#64748b";
   ctx.font = "500 11px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Production · Sydney", 68, height - 38);
+  ctx.fillText("Production · Cloud", 68, height - 38);
 }
 
 function renderStep1Screenshot() {
@@ -131,7 +131,7 @@ function renderStep1Screenshot() {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
 
-  drawAppShell(ctx, width, height, "https://app.novaops.demo/overview", "overview");
+  drawAppShell(ctx, width, height, "https://app.example.com/overview", "overview");
 
   // Main header
   ctx.fillStyle = "#f8fafc";
@@ -218,7 +218,7 @@ function renderStep2Screenshot() {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
 
-  drawAppShell(ctx, width, height, "https://app.novaops.demo/settings/webhooks", "settings");
+  drawAppShell(ctx, width, height, "https://app.example.com/settings/webhooks", "settings");
 
   // Header + Primary CTA button
   ctx.fillStyle = "#f8fafc";
@@ -298,7 +298,7 @@ function renderStep3Screenshot() {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
 
-  drawAppShell(ctx, width, height, "https://app.novaops.demo/settings/webhooks/new", "settings");
+  drawAppShell(ctx, width, height, "https://app.example.com/settings/webhooks/new", "settings");
 
   // Dimmed backdrop over main area
   ctx.fillStyle = "rgba(5, 10, 22, 0.55)";
@@ -330,7 +330,7 @@ function renderStep3Screenshot() {
   ctx.stroke();
   ctx.fillStyle = "#f1f5f9";
   ctx.font = "500 15px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText("https://hooks.clientops.io/v1/deploy-events", 424, 263);
+  ctx.fillText("https://hooks.example.com/v1/deploy-events", 424, 263);
 
   // Field 2: Signing Secret (example sensitive region covered by pre-placed Privacy Blur box!)
   ctx.fillStyle = "#cbd5e1";
@@ -402,7 +402,7 @@ function renderStep4Screenshot() {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
 
-  drawAppShell(ctx, width, height, "https://app.novaops.demo/settings/webhooks/live", "settings");
+  drawAppShell(ctx, width, height, "https://app.example.com/settings/webhooks/live", "settings");
 
   // Success banner
   drawRoundedRect(ctx, 286, 78, 922, 62, 12);

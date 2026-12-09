@@ -1,5 +1,6 @@
 import { CHECKOUT_CONFIG } from "./config/checkout.js";
 import { createSampleGuide, createBlankStepDataUrl } from "./sampleGuide.js";
+import { SOP_TEMPLATES, createGuideFromTemplate } from "./templates.js";
 import {
   formatTime,
   captureVideoFrame,
@@ -24,6 +25,7 @@ let state = {
   demoStepIndex: 0,
   demoCompleted: false,
   proUnlocked: false,
+  templatesOpen: typeof window !== "undefined" ? window.innerWidth > 768 : true,
 };
 
 let pendingSwapStepId = null;
@@ -53,6 +55,14 @@ function getSelectedStep(guide) {
   if (!guide || !guide.steps.length) return null;
   return (
     guide.steps.find((s) => s.id === state.selectedStepId) || guide.steps[0]
+  );
+}
+
+function countGuideBlurs(guide) {
+  if (!guide || !Array.isArray(guide.steps)) return 0;
+  return guide.steps.reduce(
+    (sum, s) => sum + (Array.isArray(s.blurs) ? s.blurs.length : 0),
+    0
   );
 }
 
@@ -354,7 +364,31 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function updateProModalDynamicCopy() {
+  const callout = document.getElementById("proDynamicCallout");
+  if (!callout) return;
+  if (state.proUnlocked) {
+    callout.classList.add("hidden");
+    return;
+  }
+
+  const guide = getActiveGuide();
+  const totalBlurs = countGuideBlurs(guide);
+  callout.classList.remove("hidden");
+
+  if (totalBlurs >= 1) {
+    callout.classList.add("is-blur");
+    callout.textContent = `This guide has ${totalBlurs} privacy blur ${
+      totalBlurs === 1 ? "box" : "boxes"
+    } — Pro permanently burns them into pixels before you share.`;
+  } else {
+    callout.classList.remove("is-blur");
+    callout.textContent = `You have ${state.guides.length}/${CHECKOUT_CONFIG.freeGuideLimit} free guides saved — pay once ($49 USD) for unlimited guides & clean client exports.`;
+  }
+}
+
 function openProModal() {
+  updateProModalDynamicCopy();
   document.getElementById("proModal").classList.add("open");
 }
 
@@ -364,6 +398,9 @@ function closeProModal() {
 
 function setMode(nextMode) {
   state.mode = nextMode;
+  if (nextMode === "editor") {
+    state.templatesOpen = false;
+  }
   if (nextMode === "demo") {
     const guide = getActiveGuide();
     if (guide && state.demoStepIndex >= guide.steps.length) {
@@ -463,6 +500,132 @@ function createNewGuide() {
   saveGuides();
   render();
   showToast("Created new guide. Drop a video or paste (Ctrl+V) screenshots to add steps.");
+}
+
+function loadSopTemplate(templateId) {
+  if (
+    !state.proUnlocked &&
+    state.guides.length >= CHECKOUT_CONFIG.freeGuideLimit
+  ) {
+    openProModal();
+    showToast(
+      `Free tier stores up to ${CHECKOUT_CONFIG.freeGuideLimit} guides. Unlock Pro for unlimited guides.`
+    );
+    return;
+  }
+
+  const newGuide = createGuideFromTemplate(templateId);
+  if (!newGuide) return;
+
+  state.guides.push(newGuide);
+  state.activeGuideId = newGuide.id;
+  state.selectedStepId = newGuide.steps[0]?.id || null;
+  state.demoStepIndex = 0;
+  state.demoCompleted = false;
+  if (typeof window !== "undefined" && window.innerWidth <= 768) {
+    state.templatesOpen = false;
+  }
+  saveGuides();
+  render();
+  showToast(
+    `Loaded "${newGuide.title}" (${newGuide.steps.length} steps) — edit steps, swap frames, or preview Click-Demo.`
+  );
+}
+
+function syncTemplatesPanelVisibility() {
+  const grid = document.getElementById("templatesGrid");
+  const toggleBtn = document.getElementById("toggleTemplatesBtn");
+  const collapseBtn = document.getElementById("collapseTemplatesBtn");
+  if (!grid || !toggleBtn || !collapseBtn) return;
+
+  const isOpen = Boolean(state.templatesOpen);
+  grid.classList.toggle("hidden", !isOpen);
+  toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  collapseBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  collapseBtn.textContent = isOpen ? "Hide Templates" : "Show Templates";
+}
+
+function renderTemplatesGallery() {
+  const grid = document.getElementById("templatesGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+
+  SOP_TEMPLATES.forEach((tpl) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "template-card";
+    card.dataset.templateId = tpl.id;
+
+    const meta = document.createElement("div");
+    meta.className = "template-card-meta";
+    const cat = document.createElement("span");
+    cat.textContent = tpl.category;
+    meta.appendChild(cat);
+
+    if (tpl.hasBlur) {
+      const blurPill = document.createElement("span");
+      blurPill.className = "template-blur-pill";
+      blurPill.textContent = "1 Blur";
+      meta.appendChild(blurPill);
+    }
+
+    const title = document.createElement("div");
+    title.className = "template-card-title";
+    title.textContent = tpl.title;
+
+    const summary = document.createElement("div");
+    summary.className = "template-card-summary";
+    summary.textContent = tpl.summary;
+
+    const foot = document.createElement("div");
+    foot.className = "template-card-foot";
+    const stepsSpan = document.createElement("span");
+    stepsSpan.className = "template-card-steps";
+    stepsSpan.textContent = `${tpl.stepsCount} steps`;
+    const ctaSpan = document.createElement("span");
+    ctaSpan.className = "template-card-cta";
+    ctaSpan.textContent = "Use →";
+    foot.append(stepsSpan, ctaSpan);
+
+    card.append(meta, title, summary, foot);
+    card.addEventListener("click", () => loadSopTemplate(tpl.id));
+    grid.appendChild(card);
+  });
+
+  syncTemplatesPanelVisibility();
+}
+
+function renderBlurTrustNotices(guide) {
+  const totalBlurs = countGuideBlurs(guide);
+  const showFreeWarning = !state.proUnlocked && totalBlurs >= 1;
+
+  const exportBanner = document.getElementById("exportBlurTrustBanner");
+  if (exportBanner) {
+    exportBanner.classList.toggle(
+      "hidden",
+      !showFreeWarning || state.mode === "editor"
+    );
+  }
+
+  const editorCallout = document.getElementById("editorBlurTrustCallout");
+  if (editorCallout) {
+    editorCallout.classList.toggle("hidden", !showFreeWarning);
+  }
+
+  const note = document.getElementById("blurExportNote");
+  if (note) {
+    if (state.proUnlocked) {
+      note.classList.remove("hidden");
+      note.textContent =
+        "Pro Active: Privacy Blur boxes are permanently pixelated & burned into exported Canvas frames.";
+    } else if (showFreeWarning) {
+      note.classList.add("hidden");
+    } else {
+      note.classList.remove("hidden");
+      note.textContent =
+        "Switch to Privacy Blur (Drag) above to mask sensitive emails, keys, or balances.";
+    }
+  }
 }
 
 function deleteCurrentGuide() {
@@ -860,6 +1023,8 @@ function renderEditorView(guide) {
         step.blurs = (step.blurs || []).filter((b) => b.id !== blurId);
         saveGuides();
         renderEditorView(guide);
+        renderBlurTrustNotices(guide);
+        updateProModalDynamicCopy();
         renderMarkdownPreview(guide);
         showToast("Removed privacy blur box.");
       },
@@ -905,15 +1070,16 @@ function renderEditorView(guide) {
         step.blurs = step.blurs.filter((item) => item.id !== b.id);
         saveGuides();
         renderEditorView(guide);
+        renderBlurTrustNotices(guide);
+        updateProModalDynamicCopy();
+        renderMarkdownPreview(guide);
       });
       row.append(label, rm);
       blurList.appendChild(row);
     });
   }
 
-  document.getElementById("blurExportNote").textContent = state.proUnlocked
-    ? "Pro Active: Privacy Blur boxes are permanently pixelated & burned into exported Canvas frames."
-    : "Free exports display visual blur masks. Pro permanently pixelates & burns redactions into exported Canvas frames.";
+  renderBlurTrustNotices(guide);
 
   // Mini step list
   document.getElementById("sidebarStepsCount").textContent = `All Steps (${guide.steps.length})`;
@@ -947,6 +1113,9 @@ function render() {
   }
 
   renderHeaderChrome();
+  syncTemplatesPanelVisibility();
+  renderBlurTrustNotices(guide);
+  updateProModalDynamicCopy();
   // Always keep SOP DOM fresh so Print / Save PDF works cleanly from any tab
   renderSopView(guide);
   if (state.mode === "demo") {
@@ -1440,9 +1609,32 @@ function bindEvents() {
     if (step) deleteStep(step.id);
   });
 
+  // Templates gallery toggles
+  const toggleTemplates = () => {
+    state.templatesOpen = !state.templatesOpen;
+    syncTemplatesPanelVisibility();
+  };
+  document.getElementById("toggleTemplatesBtn").addEventListener("click", () => {
+    toggleTemplates();
+    if (state.templatesOpen) {
+      document
+        .getElementById("templatesPanel")
+        .scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+  document
+    .getElementById("collapseTemplatesBtn")
+    .addEventListener("click", toggleTemplates);
+
   // Pro modal & checkout
   document.getElementById("openProBtn").addEventListener("click", openProModal);
   document.getElementById("upsellOpenBtn").addEventListener("click", openProModal);
+  document
+    .getElementById("exportBlurUpgradeBtn")
+    .addEventListener("click", openProModal);
+  document
+    .getElementById("editorBlurUpgradeBtn")
+    .addEventListener("click", openProModal);
   document.getElementById("closeModalBtn").addEventListener("click", closeProModal);
   document.getElementById("proModal").addEventListener("click", (e) => {
     if (e.target.id === "proModal") closeProModal();
@@ -1502,6 +1694,7 @@ function renderCrossLink() {
 }
 
 loadState();
+renderTemplatesGallery();
 bindEvents();
 renderCrossLink();
 render();

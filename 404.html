@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://cloudflareinsights.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, follow">
+  <title>404 — Page not found | ArunoMax Labs</title>
+  <meta name="description" content="The page you requested could not be found. Explore ArunoMax Labs browser-local tools and return to the hub.">
+  <link rel="canonical" href="https://arunomaxlabs.com/404.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223d;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --ok: #34d399;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.15), transparent 44%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: 100%; max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #0b1020;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    main { min-width: 0; }
+    .hero {
+      max-width: 760px;
+      padding: 48px 0 36px;
+    }
+    .pill {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 12px;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--accent-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0 0 14px;
+      max-width: 740px;
+      font-size: clamp(1.85rem, 4vw, 2.7rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 650px;
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .cta-btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1020;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    .cta-btn:hover { opacity: 0.92; text-decoration: none; }
+    .compare-link { font-size: 0.94rem; font-weight: 650; }
+    section { min-width: 0; margin-top: 18px; }
+    h2 {
+      margin: 0 0 20px;
+      font-size: 1.32rem;
+      letter-spacing: -0.015em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .card.featured {
+      border-color: rgba(99, 102, 241, 0.55);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.11), var(--surface));
+    }
+    .card h3 { margin: 0; color: var(--text); font-size: 1.1rem; }
+    .card p {
+      margin: 0;
+      flex: 1;
+      color: var(--muted);
+      font-size: 0.92rem;
+      overflow-wrap: anywhere;
+    }
+    .price-line {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .price-line strong { color: var(--text); }
+    .card-link {
+      margin-top: 6px;
+      display: inline-block;
+      color: var(--accent-2);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    footer {
+      display: grid;
+      gap: 6px;
+      margin-top: 52px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+      overflow-wrap: anywhere;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .container { padding: 20px 16px 44px; }
+      .hero { padding: 36px 0 30px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="/" aria-label="ArunoMax Labs hub">
+        <span class="logo" aria-hidden="true">AM</span>
+        <span>ArunoMax Labs</span>
+      </a>
+    </header>
+
+    <main>
+      <div class="hero">
+        <span class="pill">Lost Page &middot; No Account Needed</span>
+        <h1>404 — Page not found</h1>
+        <p>
+          This page may have moved or the address may contain a typo. Every ArunoMax Labs tool runs
+          100% locally in your browser with zero signup.
+        </p>
+        <div class="actions">
+          <a class="cta-btn" href="/">Back to ArunoMax Labs Hub →</a>
+          <a class="compare-link" href="/compare/">Compare Tools →</a>
+        </div>
+      </div>
+
+      <section aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Explore the tools</h2>
+        <div class="grid">
+          <article class="card featured">
+            <h3>RealMarginCalc</h3>
+            <p>True net profit &amp; reverse-margin pricing for Etsy, Amazon FBA, Shopify, TikTok Shop &amp; eBay.</p>
+            <div class="price-line"><strong>Free</strong> · Pro $48 USD one-time or $18/mo</div>
+            <a class="card-link" href="/realmargincalc/">Open RealMarginCalc →</a>
+          </article>
+
+          <article class="card featured">
+            <h3>StepMorph</h3>
+            <p>Turn recordings &amp; screenshots into editable SOPs and click-through demos locally.</p>
+            <div class="price-line"><strong>Free</strong> · Pro $49 USD one-time or $16/mo</div>
+            <a class="card-link" href="/stepmorph/">Open StepMorph →</a>
+          </article>
+
+          <article class="card featured">
+            <h3>PinRelay</h3>
+            <p>Drop visual feedback pins on screenshots &amp; copy 1-click AI fix prompts.</p>
+            <div class="price-line"><strong>Free</strong> · Pro $59 USD one-time or $15/mo</div>
+            <a class="card-link" href="/pinrelay/">Open PinRelay →</a>
+          </article>
+
+          <article class="card featured">
+            <h3>DealPulse</h3>
+            <p>Interactive client proposals &amp; quotes with dwell heatmap and sticky CTA bar.</p>
+            <div class="price-line"><strong>Free</strong> · Pro $29 USD 90-day or $14/mo</div>
+            <a class="card-link" href="/dealpulse/">Open DealPulse →</a>
+          </article>
+
+          <article class="card featured">
+            <h3>ListingStudio</h3>
+            <p>Live marketplace title truncation previewer, tag cleaner &amp; SEO scorer.</p>
+            <div class="price-line"><strong>Free</strong> · Pro $48 USD one-time or $18/mo</div>
+            <a class="card-link" href="/listingstudio/">Open ListingStudio →</a>
+          </article>
+
+          <article class="card featured">
+            <h3>Freelancer Rate Calc</h3>
+            <p>Work backwards from take-home income to real hourly, day &amp; project rates.</p>
+            <div class="price-line"><strong>Free</strong> · Pro $24 USD one-time</div>
+            <a class="card-link" href="/freelancer-rate-calc/">Open Freelancer Rate Calc →</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div><strong>ArunoMax Labs</strong></div>
+      <div><a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></div>
+      <div><a href="https://github.com/arunomax">github.com/arunomax</a></div>
+      <nav class="footer-links" aria-label="Legal links">
+        <a href="/compare/">Compare Tools</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/refunds/">Refunds</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
