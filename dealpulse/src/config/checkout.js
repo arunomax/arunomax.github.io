@@ -15,7 +15,8 @@ export const CHECKOUT_CONFIG = {
       label: "Closer Pro",
       priceDisplay: "$14 USD / month",
       ctaLabel: "Start Closer Pro — $14 USD/mo",
-      paymentNote: "Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI",
+      paymentNote:
+        "Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI · 14-day guarantee",
       // LIVE Payment Link (USD — Adaptive Pricing converts locally)
       paymentLink: "https://buy.stripe.com/eVq4gAd5UfZSaXJ26HejK0f",
     },

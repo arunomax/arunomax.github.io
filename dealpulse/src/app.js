@@ -1,4 +1,6 @@
 import { CHECKOUT_CONFIG } from "./config/checkout.js";
+import { buildStandaloneHtml, isValidImageDataUrl } from "./exporter.js";
+import { STARTER_TEMPLATES, createProposalFromTemplate } from "./templates.js";
 
 const STORAGE_KEY = "dealpulse_proposals_v1";
 const PRO_KEY = "dealpulse_pro_unlocked_v1";
@@ -15,7 +17,7 @@ function createSampleProposal() {
     primaryCtaLabel: "Approve & Pay 50% Deposit",
     primaryCtaUrl: "",
     secondaryCtaLabel: "Ask a Question",
-    secondaryCtaUrl: "mailto:support@arunomaxlabs.com?subject=Question%20about%20Q2%20Proposal",
+    secondaryCtaUrl: "mailto:hello@example.com?subject=Question%20about%20Proposal",
     slides: [
       {
         id: "s1",
@@ -236,13 +238,9 @@ function getActiveProposal() {
 function initDwellForActive() {
   const prop = getActiveProposal();
   dwellBySlideId = {};
-  prop.slides.forEach((s, idx) => {
-    // Seed realistic initial preview dwell on sample so user sees instant heatmap
-    if (prop.id === "prop-sample-1") {
-      dwellBySlideId[s.id] = idx === 0 ? 8 : idx === 2 ? 42 : idx === 1 ? 14 : 6;
-    } else {
-      dwellBySlideId[s.id] = 0;
-    }
+  // Every proposal starts at 0s so the heatmap only ever shows real session dwell
+  prop.slides.forEach((s) => {
+    dwellBySlideId[s.id] = 0;
   });
 }
 
@@ -252,6 +250,34 @@ function showToast(msg) {
   el.classList.add("show");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function renderStarterTemplateOptions() {
+  const select = $("starterTemplateSelect");
+  STARTER_TEMPLATES.forEach((template) => {
+    const option = document.createElement("option");
+    option.value = template.id;
+    option.textContent = template.name;
+    select.appendChild(option);
+  });
+}
+
+function startProposalFromTemplate(templateId) {
+  if (!isPro && proposals.length >= CHECKOUT_CONFIG.freeProposalLimit) {
+    showToast(`Free tier includes ${CHECKOUT_CONFIG.freeProposalLimit} proposals. Upgrade to Pro for unlimited.`);
+    openProModal();
+    return;
+  }
+  const fresh = createProposalFromTemplate(templateId, `prop-${Date.now()}`);
+  proposals.push(fresh);
+  activeProposalId = fresh.id;
+  activeSlideIndex = 0;
+  initDwellForActive();
+  saveState();
+  renderProposalSwitcher();
+  renderBuilderFields();
+  renderReader();
+  showToast(`${STARTER_TEMPLATES.find((template) => template.id === templateId).name} added as a new proposal.`);
 }
 
 function renderProposalSwitcher() {
@@ -368,7 +394,7 @@ function renderReader() {
     stage.appendChild(p);
   }
 
-  if (slide.imageDataUrl) {
+  if (isValidImageDataUrl(slide.imageDataUrl)) {
     const imgWrap = document.createElement("div");
     imgWrap.className = "slide-image-wrap";
     const img = document.createElement("img");
@@ -553,114 +579,6 @@ function compressImageToDataUrl(file, maxWidth = 1200, quality = 0.82) {
   });
 }
 
-function buildStandaloneHtml(prop) {
-  const primaryCheck = validateSafeUrl(prop.primaryCtaUrl);
-  const secondaryCheck = validateSafeUrl(prop.secondaryCtaUrl);
-  const safePrimaryUrl = primaryCheck.valid ? primaryCheck.safeUrl : "";
-  const safeSecondaryUrl = secondaryCheck.valid ? secondaryCheck.safeUrl : "";
-  const isLight = prop.readerTheme === "light";
-  const accent = /^#[0-9a-fA-F]{6}$/.test(prop.accentColor) ? prop.accentColor : "#38bdf8";
-
-  const slidesJson = JSON.stringify(
-    prop.slides.map((s) => ({
-      kicker: s.kicker || "",
-      heading: s.heading || "",
-      summary: s.summary || "",
-      bullets: s.bullets || [],
-      pricing: s.pricing || [],
-      imageDataUrl: s.imageDataUrl || "",
-    }))
-  ).replace(/</g, "\\u003c");
-
-  const watermarkHtml =
-    isPro && prop.watermark && prop.watermark.trim()
-      ? `<div class="wm">${escapeHtml(prop.watermark.trim())}</div>`
-      : "";
-  const poweredHtml = isPro
-    ? ""
-    : `<div class="powered">Delivered via DealPulse · arunomaxlabs.com/dealpulse</div>`;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(prop.title || "Proposal")} — ${escapeHtml(prop.brandName || "DealPulse")}</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:${isLight ? "#f1f5f9" : "#0b111e"};color:${isLight ? "#0f172a" : "#f1f5f9"};padding:16px}
-.shell{max-width:680px;margin:0 auto;background:${isLight ? "#ffffff" : "#0e1627"};border:1px solid rgba(148,163,184,.25);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25)}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:13px;border-bottom:1px solid rgba(148,163,184,.18)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:99px;background:${accent};margin-right:7px}
-.bar{height:4px;background:rgba(148,163,184,.2)}.fill{height:100%;background:${accent};transition:width .2s}
-.wm{font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:4px;background:rgba(245,158,11,.14);color:#f59e0b;font-weight:700}
-.stage{padding:26px 22px;min-height:360px}
-.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${accent};margin-bottom:8px}
-h1{margin:0 0 10px;font-size:24px;line-height:1.2}
-p{margin:0 0 14px;opacity:.82;line-height:1.5}
-ul{padding-left:18px;display:grid;gap:8px;margin:0 0 14px}
-.price-card{border:1px solid rgba(148,163,184,.25);border-left:4px solid ${accent};border-radius:10px;padding:10px 12px;margin-bottom:9px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.price-val{font-weight:800;color:${accent};white-space:nowrap}
-img{width:100%;height:auto;border-radius:10px;display:block;margin:10px 0}
-.nav{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid rgba(148,163,184,.18)}
-.btn{border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer}
-.btn-p{background:${accent};color:#031524;border-color:${accent}}
-.cta{padding:14px 16px;border-top:1px solid rgba(148,163,184,.22);background:${isLight ? "#f8fafc" : "#111b30"};display:flex;flex-direction:column;gap:10px}
-.cta-row{display:flex;gap:8px;flex-wrap:wrap}
-.cta a{text-decoration:none;text-align:center;padding:10px 14px;border-radius:9px;font-weight:700;font-size:14px}
-.cta-main{flex:1;background:${accent};color:#031524}
-.cta-sec{border:1px solid rgba(148,163,184,.35);color:inherit}
-.dwell{font-size:11px;opacity:.65;text-align:center;font-family:ui-monospace,monospace}
-.powered{font-size:11px;opacity:.55;text-align:center}
-</style>
-</head>
-<body>
-<div class="shell">
-  <div class="top"><strong><span class="dot"></span>${escapeHtml(prop.brandName || "Proposal")}</strong><span id="cnt"></span></div>
-  <div class="bar"><div id="fill" class="fill"></div></div>
-  ${watermarkHtml}
-  <div id="stage" class="stage"></div>
-  <div class="nav">
-    <button class="btn" id="prev">&larr; Prev</button>
-    <span id="dwell" class="dwell"></span>
-    <button class="btn btn-p" id="next">Next &rarr;</button>
-  </div>
-  <div class="cta">
-    <div style="display:flex;justify-content:space-between;font-size:13px"><strong>${escapeHtml(prop.title || "")}</strong><span style="opacity:.7">${escapeHtml(prop.clientName ? "Prepared for " + prop.clientName : "")}</span></div>
-    <div class="cta-row">
-      ${safeSecondaryUrl && prop.secondaryCtaLabel ? `<a class="cta-sec" href="${escapeHtml(safeSecondaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(prop.secondaryCtaLabel)}</a>` : ""}
-      ${safePrimaryUrl ? `<a class="cta-main" href="${escapeHtml(safePrimaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(prop.primaryCtaLabel || "Approve Quote")}</a>` : ""}
-    </div>
-    ${poweredHtml}
-  </div>
-</div>
-<script>
-const slides=${slidesJson};let idx=0;const dwell=slides.map(()=>0);
-function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-function render(){
-  const s=slides[idx];document.getElementById("cnt").textContent="Page "+(idx+1)+" of "+slides.length;
-  document.getElementById("fill").style.width=((idx+1)/slides.length*100)+"%";
-  let h="";if(s.kicker)h+='<div class="kicker">'+esc(s.kicker)+'</div>';
-  if(s.heading)h+='<h1>'+esc(s.heading)+'</h1>';
-  if(s.summary)h+='<p>'+esc(s.summary)+'</p>';
-  if(s.imageDataUrl)h+='<img src="'+s.imageDataUrl+'" alt="Slide">';
-  if(s.bullets&&s.bullets.length)h+='<ul>'+s.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>';
-  if(s.pricing&&s.pricing.length)h+=s.pricing.map(r=>'<div class="price-card"><div><strong>'+esc(r.name)+'</strong><div style="font-size:12px;opacity:.7">'+esc(r.note)+'</div></div><div class="price-val">'+esc(r.price)+'</div></div>').join('');
-  document.getElementById("stage").innerHTML=h;
-  document.getElementById("prev").disabled=idx===0;
-  document.getElementById("next").disabled=idx===slides.length-1;
-  document.getElementById("dwell").textContent="Page "+(idx+1)+": "+dwell[idx]+"s";
-}
-document.getElementById("prev").onclick=()=>{if(idx>0){idx--;render();}};
-document.getElementById("next").onclick=()=>{if(idx<slides.length-1){idx++;render();}};
-document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&idx>0){idx--;render();}if(e.key==="ArrowRight"&&idx<slides.length-1){idx++;render();}});
-setInterval(()=>{if(!document.hidden){dwell[idx]++;document.getElementById("dwell").textContent="Page "+(idx+1)+": "+dwell[idx]+"s";}},1000);
-render();
-</script>
-</body>
-</html>`;
-}
-
 function openProModal() {
   $("proModal").classList.add("open");
 }
@@ -693,6 +611,12 @@ async function handleUnlockCode() {
 
 function wireEvents() {
   // Proposal library
+  $("starterTemplateSelect").addEventListener("change", (e) => {
+    const templateId = e.target.value;
+    e.target.value = "";
+    if (templateId) startProposalFromTemplate(templateId);
+  });
+
   $("proposalSelect").addEventListener("change", (e) => {
     activeProposalId = e.target.value;
     activeSlideIndex = 0;
@@ -719,7 +643,7 @@ function wireEvents() {
       primaryCtaLabel: "Approve Quote",
       primaryCtaUrl: "",
       secondaryCtaLabel: "Ask a Question",
-      secondaryCtaUrl: "mailto:support@arunomaxlabs.com",
+      secondaryCtaUrl: "mailto:hello@example.com",
       slides: [
         {
           id: `s-${Date.now()}-1`,
@@ -1135,7 +1059,7 @@ function wireEvents() {
       showToast("Set a valid Primary CTA URL before exporting.");
       return;
     }
-    const html = buildStandaloneHtml(prop);
+    const html = buildStandaloneHtml(prop, { isPro });
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1169,6 +1093,7 @@ function wireEvents() {
 
 // Init
 loadState();
+renderStarterTemplateOptions();
 wireEvents();
 renderCrossLink();
 renderProposalSwitcher();
