@@ -12,22 +12,78 @@ const PRIORITY_COLORS = {
 
 const APPROVED_COLOR = "#22c55e";
 
-export function buildAiFixPrompt(board, { isPro = false, freeLimit = 5 } = {}) {
+// 1-click AI tool targets: same pins, coordinates, priorities and free cap; tailored header + instructions.
+export const AI_TARGETS = {
+  cursor: {
+    label: "Cursor",
+    heading: "Cursor Fix Request",
+    intro: [
+      "> Paste into Cursor chat (Agent mode) and @-mention the page or component files that render this screen.",
+      "",
+      "Apply the smallest clean diff for every **Open** pin below. Keep existing components, design tokens, and class names. Do not refactor unrelated code.",
+    ],
+    outro:
+      "When done, list each pin number with the file(s) you changed, then check desktop (1280px+) and mobile (375px) viewports.",
+  },
+  claude: {
+    label: "Claude Code",
+    heading: "Claude Code Fix Request",
+    intro: [
+      "> Run this from your project folder in Claude Code.",
+      "",
+      "First find the files that render this screen (search for visible text from the pins). Then fix every **Open** pin below with focused edits. Do not touch unrelated files.",
+    ],
+    outro:
+      "After editing, run the project's existing lint or test command if there is one, then summarise the change for each pin number. Verify desktop (1280px+) and mobile (375px) viewports.",
+  },
+  lovable: {
+    label: "Lovable / Bolt",
+    heading: "Lovable / Bolt Change Request",
+    intro: [
+      "> Paste into the Lovable or Bolt chat for this project.",
+      "",
+      "Make only the visual and copy changes listed below for every **Open** pin. Keep the current layout, pages, and components. Do not regenerate the page or change unrelated sections.",
+    ],
+    outro: "Keep the result responsive on desktop (1280px+) and mobile (375px).",
+  },
+  markdown: {
+    label: "Plain Markdown",
+    heading: "Visual UI Fix Request",
+    intro: [
+      "Please inspect the annotated UI items below and apply clean, responsive fixes for every **Open** pin:",
+    ],
+    outro:
+      "After making the changes, verify both desktop (1280px+) and mobile (375px) viewports.",
+  },
+};
+
+export const AI_TARGET_ORDER = ["cursor", "claude", "lovable", "markdown"];
+
+export function buildAiFixPrompt(
+  board,
+  { isPro = false, freeLimit = 5, target = "cursor" } = {}
+) {
+  const tool = AI_TARGETS[target] || AI_TARGETS.cursor;
   const pins = board.pins || [];
   const totalCount = pins.length;
   const visiblePins = isPro ? pins : pins.slice(0, freeLimit);
   const truncated = !isPro && totalCount > freeLimit;
 
   const lines = [
-    `# Visual UI Fix Request — ${board.name}`,
+    `# ${tool.heading} — ${board.name}`,
     "",
+  ];
+  if (tool !== AI_TARGETS.markdown) {
+    lines.push(`- **Target Tool:** ${tool.label}`);
+  }
+  lines.push(
     `- **Reference Viewport:** ${board.imageWidth || 1280} × ${board.imageHeight || 800} px`,
     `- **Pins Included:** ${visiblePins.length}${truncated ? ` of ${totalCount} (Free tier caps at ${freeLimit} pins; unlock Pro for all pins)` : ""}`,
     `- **Coordinate System:** Normalized \`(x%, y%)\` from top-left of screenshot`,
     "",
-    "Please inspect the annotated UI items below and apply clean, responsive fixes for every **Open** pin:",
-    "",
-  ];
+    ...tool.intro,
+    ""
+  );
 
   if (visiblePins.length === 0) {
     lines.push("_No pins placed on this board yet._");
@@ -54,12 +110,13 @@ export function buildAiFixPrompt(board, { isPro = false, freeLimit = 5 } = {}) {
     });
   }
 
-  lines.push("After making the changes, verify both desktop (1280px+) and mobile (375px) viewports.");
+  lines.push(tool.outro);
   return {
     text: lines.join("\n"),
     includedCount: visiblePins.length,
     totalCount,
     truncated,
+    targetLabel: tool.label,
   };
 }
 
@@ -243,13 +300,16 @@ export function buildClientReviewHtml(board, { isPro = false } = {}) {
       yPct: Number(p.yPct) || 50,
       title: p.title || `Pin #${idx + 1}`,
       note: p.note || "",
+      comment: p.comment || "",
       priority: p.priority || "Visual",
       status: p.status === "Approved" ? "Approved" : "Open",
     })),
   };
 
-  // Prevent script tag breakout inside inline JSON
-  const serialized = JSON.stringify(safeBoard).replace(/<\//g, "<\\/");
+  // Prevent script tag breakout and script-data escaped state inside inline JSON.
+  // Escaping every "<" as \u003c keeps "<!--" and "<script" out of the tokenizer while
+  // remaining valid JSON that decodes back to the original text.
+  const serialized = JSON.stringify(safeBoard).replace(/</g, "\\u003c");
   const title = escapeHtml(safeBoard.name);
   const footerNote = isPro
     ? "Standalone Client Review Pack · Zero login required"
@@ -280,6 +340,9 @@ export function buildClientReviewHtml(board, { isPro = false } = {}) {
   .item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
   .tag{font-size:0.72rem;font-weight:700;padding:2px 7px;border-radius:999px;background:#18253d;color:var(--muted)}
   .note{font-size:0.82rem;color:var(--muted);margin:4px 0 8px}
+  .comment-label{font-size:0.75rem;color:var(--muted);margin:2px 0 4px;display:block}
+  .client-comment{display:block;width:100%;min-height:54px;resize:vertical;margin:0 0 8px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:0.82rem}
+  .client-comment::placeholder{color:var(--muted)}
   .foot{margin-top:16px;font-size:0.75rem;color:var(--muted);text-align:center}
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
 </style>
@@ -341,6 +404,18 @@ export function buildClientReviewHtml(board, { isPro = false } = {}) {
       const note = document.createElement("p");
       note.className = "note";
       note.textContent = p.note || "No extra notes.";
+      const commentLabel = document.createElement("label");
+      commentLabel.className = "comment-label";
+      commentLabel.textContent = "Client comment (optional)";
+      const comment = document.createElement("textarea");
+      comment.className = "client-comment";
+      comment.rows = 2;
+      comment.placeholder = "Add feedback or a reply…";
+      comment.value = p.comment || "";
+      comment.setAttribute("aria-label", "Client comment for pin " + p.number);
+      comment.addEventListener("input", () => { p.comment = comment.value; });
+      comment.addEventListener("click", ev => ev.stopPropagation());
+      commentLabel.appendChild(comment);
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = p.status === "Approved" ? "btn btn-ok" : "btn";
@@ -350,7 +425,7 @@ export function buildClientReviewHtml(board, { isPro = false } = {}) {
         p.status = p.status === "Approved" ? "Open" : "Approved";
         render();
       });
-      card.append(head, note, toggle);
+      card.append(head, note, commentLabel, toggle);
       card.addEventListener("click", () => { active = idx; render(); });
       list.appendChild(card);
     });
@@ -358,7 +433,7 @@ export function buildClientReviewHtml(board, { isPro = false } = {}) {
   document.getElementById("copySummaryBtn").addEventListener("click", async () => {
     const lines = ["Client Review Sign-Off — " + board.name, ""];
     board.pins.forEach(p => {
-      lines.push("#" + p.number + " [" + p.status + "] (" + p.priority + ") " + p.title + (p.note ? " — " + p.note : ""));
+      lines.push("#" + p.number + " [" + p.status + "] (" + p.priority + ") " + p.title + (p.note ? " — " + p.note : "") + (p.comment ? " — Client comment: " + p.comment : ""));
     });
     const text = lines.join("\\n");
     try {

@@ -8,11 +8,15 @@ import {
   renderAnnotatedPngBlob,
   buildClientReviewHtml,
   slugifyFilename,
+  AI_TARGETS,
 } from "./exporter.js";
+import { REVIEW_TEMPLATES, createTemplateBoard } from "./templates.js";
 
 const STORAGE_BOARDS_KEY = "pinrelay_boards_v1";
 const STORAGE_ACTIVE_KEY = "pinrelay_active_board_v1";
 const STORAGE_PRO_KEY = "pinrelay_pro_unlocked";
+const STORAGE_AI_TARGET_KEY = "pinrelay_ai_target_v1";
+const STORAGE_TEMPLATES_HIDDEN_KEY = "pinrelay_templates_hidden_v1";
 
 let state = {
   boards: [],
@@ -20,6 +24,8 @@ let state = {
   selectedPinId: null,
   filter: "All",
   proUnlocked: false,
+  aiTarget: "cursor",
+  lockedNotice: null,
 };
 
 let dragState = null;
@@ -67,6 +73,13 @@ function loadState() {
     state.proUnlocked = localStorage.getItem(STORAGE_PRO_KEY) === "true";
   } catch {
     state.proUnlocked = false;
+  }
+
+  try {
+    const savedTarget = localStorage.getItem(STORAGE_AI_TARGET_KEY);
+    if (savedTarget && AI_TARGETS[savedTarget]) state.aiTarget = savedTarget;
+  } catch {
+    // keep default target
   }
 
   try {
@@ -155,7 +168,44 @@ async function handleIncomingImageFile(file, sourceLabel = "screenshot") {
   }
 }
 
-function openProModal() {
+function proStatusText(reason) {
+  const board = getActiveBoard();
+  const boardLimit = CHECKOUT_CONFIG.freeBoardLimit;
+  const pinLimit = CHECKOUT_CONFIG.freePromptPinLimit;
+  const pins = board?.pins?.length || 0;
+
+  if (state.proUnlocked) {
+    return `Pro active · ${state.boards.length} boards · all ${pins} pins on this board go into every AI prompt.`;
+  }
+
+  let lead = "";
+  if (reason === "boards") {
+    lead = `All ${boardLimit} free boards are in use. `;
+  } else if (reason === "export") {
+    lead = "Client Review HTML for this board is a Pro export. ";
+  } else if (reason === "pins" && pins > pinLimit) {
+    lead = `${pins - pinLimit} pin${pins - pinLimit === 1 ? " is" : "s are"} left out of the free AI prompt. `;
+  }
+
+  const boardPart = `Free plan: ${state.boards.length} / ${boardLimit} boards used`;
+  const pinPart =
+    pins > pinLimit
+      ? `this board has ${pins} pins (free AI prompt includes the first ${pinLimit})`
+      : `this board uses ${pins} / ${pinLimit} free AI-prompt pins`;
+  return `${lead}${boardPart} · ${pinPart}.`;
+}
+
+function renderProStatus(reason) {
+  const el = document.getElementById("proDynamicCallout");
+  if (!el) return;
+  el.textContent = proStatusText(reason);
+  el.className = `pro-dynamic-callout${
+    state.proUnlocked ? " is-pro" : reason ? " is-alert" : ""
+  }`;
+}
+
+function openProModal(reason = null) {
+  renderProStatus(typeof reason === "string" ? reason : null);
   document.getElementById("proModal").classList.add("open");
 }
 
@@ -422,16 +472,135 @@ function renderSidebar(board) {
 }
 
 function renderPromptPreview(board) {
+  const limit = CHECKOUT_CONFIG.freePromptPinLimit;
   const promptData = buildAiFixPrompt(board, {
     isPro: state.proUnlocked,
-    freeLimit: CHECKOUT_CONFIG.freePromptPinLimit,
+    freeLimit: limit,
+    target: state.aiTarget,
   });
   document.getElementById("promptPreview").textContent = promptData.text;
   document.getElementById("promptCapNote").textContent = state.proUnlocked
     ? `Pro · All ${promptData.totalCount} pins included`
     : promptData.truncated
     ? `Free cap: ${promptData.includedCount}/${promptData.totalCount} pins (Pro = unlimited)`
-    : `Free: up to ${CHECKOUT_CONFIG.freePromptPinLimit} pins`;
+    : promptData.totalCount === limit
+    ? `Free cap reached: ${limit}/${limit} pins`
+    : `Free: up to ${limit} pins`;
+
+  document.querySelectorAll(".ai-target-pill").forEach((pill) => {
+    const on = pill.dataset.target === state.aiTarget;
+    pill.classList.toggle("active", on);
+    pill.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  const callout = document.getElementById("promptProCallout");
+  const calloutText = document.getElementById("promptProCalloutText");
+  const calloutBtn = document.getElementById("promptProCalloutBtn");
+  if (state.proUnlocked) {
+    callout.classList.add("hidden");
+  } else if (promptData.truncated) {
+    calloutText.textContent = `This board has ${promptData.totalCount} pins. The free AI prompt includes the first ${limit}; Pro copies every pin.`;
+    calloutBtn.dataset.reason = "pins";
+    callout.classList.remove("hidden");
+  } else if (state.lockedNotice) {
+    calloutText.textContent = state.lockedNotice;
+    calloutBtn.dataset.reason = "export";
+    callout.classList.remove("hidden");
+  } else {
+    callout.classList.add("hidden");
+  }
+}
+
+function renderTemplates() {
+  const grid = document.getElementById("templatesGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+  REVIEW_TEMPLATES.forEach((tpl) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `template-card accent-${tpl.accent}`;
+    card.dataset.templateId = tpl.id;
+    card.setAttribute(
+      "aria-label",
+      `Load sample board: ${tpl.title} (${tpl.pins.length} pins)`
+    );
+
+    const meta = document.createElement("span");
+    meta.className = "template-card-meta";
+    const tag = document.createElement("span");
+    tag.textContent = tpl.tag;
+    const sample = document.createElement("span");
+    sample.className = "template-sample-pill";
+    sample.textContent = "Sample";
+    meta.append(tag, sample);
+
+    const title = document.createElement("span");
+    title.className = "template-card-title";
+    title.textContent = tpl.title;
+
+    const summary = document.createElement("span");
+    summary.className = "template-card-summary";
+    summary.textContent = tpl.summary;
+
+    const foot = document.createElement("span");
+    foot.className = "template-card-foot";
+    const count = document.createElement("span");
+    count.className = "template-card-steps";
+    count.textContent = tpl.capNote || `${tpl.pins.length} pins`;
+    const cta = document.createElement("span");
+    cta.className = "template-card-cta";
+    cta.textContent = "Load →";
+    foot.append(count, cta);
+
+    card.append(meta, title, summary, foot);
+    card.addEventListener("click", () => loadTemplateBoard(tpl.id));
+    grid.appendChild(card);
+  });
+}
+
+function setTemplatesHidden(hidden) {
+  const grid = document.getElementById("templatesGrid");
+  const btn = document.getElementById("toggleTemplatesBtn");
+  if (!grid || !btn) return;
+  grid.classList.toggle("hidden", hidden);
+  btn.textContent = hidden ? `Show (${REVIEW_TEMPLATES.length})` : "Hide";
+  btn.setAttribute("aria-expanded", hidden ? "false" : "true");
+  try {
+    localStorage.setItem(STORAGE_TEMPLATES_HIDDEN_KEY, hidden ? "1" : "0");
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadTemplateBoard(templateId) {
+  if (
+    !state.proUnlocked &&
+    state.boards.length >= CHECKOUT_CONFIG.freeBoardLimit
+  ) {
+    openProModal("boards");
+    showToast(
+      `Free stores ${CHECKOUT_CONFIG.freeBoardLimit} boards. Delete a board to load this sample, or unlock Pro for unlimited boards.`
+    );
+    return;
+  }
+
+  const board = createTemplateBoard(templateId);
+  if (!board) return;
+  state.boards.push(board);
+  state.activeBoardId = board.id;
+  state.selectedPinId = board.pins[0]?.id || null;
+  state.filter = "All";
+  state.lockedNotice = null;
+  if (!saveBoards()) {
+    state.boards.pop();
+    state.activeBoardId = state.boards[state.boards.length - 1]?.id || null;
+    render();
+    return;
+  }
+  render();
+  showToast(
+    `Loaded sample board (${board.pins.length} pins). Edit any pin, add your own, or drop a screenshot to replace the mockup.`
+  );
 }
 
 function renderProChrome() {
@@ -518,17 +687,20 @@ async function copyAiPrompt() {
   const result = buildAiFixPrompt(board, {
     isPro: state.proUnlocked,
     freeLimit: CHECKOUT_CONFIG.freePromptPinLimit,
+    target: state.aiTarget,
   });
 
   try {
     await navigator.clipboard.writeText(result.text);
     if (result.truncated) {
       showToast(
-        `Copied first ${result.includedCount} of ${result.totalCount} pins. Unlock Pro to copy unlimited pins.`
+        `Copied first ${result.includedCount} of ${result.totalCount} pins for ${result.targetLabel}. Unlock Pro to copy every pin.`
       );
     } else {
       showToast(
-        `Copied AI Fix Prompt (${result.includedCount} pins) — paste into Cursor or Claude Code.`
+        state.aiTarget === "markdown"
+          ? `Copied Markdown AI Fix Prompt (${result.includedCount} pins).`
+          : `Copied AI Fix Prompt for ${result.targetLabel} (${result.includedCount} pins).`
       );
     }
   } catch {
@@ -564,9 +736,11 @@ function exportClientReviewHtml() {
 
   const boardIndex = state.boards.indexOf(board);
   if (!state.proUnlocked && boardIndex > 0) {
-    openProModal();
+    state.lockedNotice =
+      "Client Review HTML for boards #2 and up is a Pro export. Free exports Board #1.";
+    renderPromptPreview(board);
     showToast(
-      "Free tier previews Client Review HTML on Board #1. Unlock Pro for unlimited unbranded client packs."
+      "Free tier exports Client Review HTML for Board #1. Unlock Pro for unbranded client packs on every board."
     );
     return;
   }
@@ -587,7 +761,7 @@ function createNewBoard() {
     !state.proUnlocked &&
     state.boards.length >= CHECKOUT_CONFIG.freeBoardLimit
   ) {
-    openProModal();
+    openProModal("boards");
     showToast(
       `Free tier stores up to ${CHECKOUT_CONFIG.freeBoardLimit} boards. Unlock Pro for unlimited boards.`
     );
@@ -610,12 +784,14 @@ function createNewBoard() {
   state.boards.push(newBoard);
   state.activeBoardId = newBoard.id;
   state.selectedPinId = null;
+  state.lockedNotice = null;
   saveBoards();
   render();
   showToast("Created new board. Drop or paste (Ctrl+V) a screenshot to begin.");
 }
 
 function deleteCurrentBoard() {
+  state.lockedNotice = null;
   if (state.boards.length <= 1) {
     const fresh = createSampleBoard();
     state.boards = [fresh];
@@ -688,6 +864,7 @@ async function applyUnlockCode() {
 function bindEvents() {
   document.getElementById("boardSelect").addEventListener("change", (e) => {
     state.activeBoardId = e.target.value;
+    state.lockedNotice = null;
     const active = getActiveBoard();
     state.selectedPinId = active?.pins?.[0]?.id || null;
     saveBoards();
@@ -835,10 +1012,33 @@ function bindEvents() {
     .getElementById("exportHtmlBtn")
     .addEventListener("click", exportClientReviewHtml);
 
-  document.getElementById("openProBtn").addEventListener("click", openProModal);
+  document.getElementById("openProBtn").addEventListener("click", () => openProModal());
   document
     .getElementById("upsellOpenBtn")
-    .addEventListener("click", openProModal);
+    .addEventListener("click", () => openProModal());
+  document
+    .getElementById("promptProCalloutBtn")
+    .addEventListener("click", (e) => openProModal(e.currentTarget.dataset.reason || null));
+
+  document.querySelectorAll(".ai-target-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const target = pill.dataset.target;
+      if (!AI_TARGETS[target]) return;
+      state.aiTarget = target;
+      try {
+        localStorage.setItem(STORAGE_AI_TARGET_KEY, target);
+      } catch {
+        // ignore storage errors
+      }
+      const board = getActiveBoard();
+      if (board) renderPromptPreview(board);
+    });
+  });
+
+  document.getElementById("toggleTemplatesBtn").addEventListener("click", () => {
+    const grid = document.getElementById("templatesGrid");
+    setTemplatesHidden(!grid.classList.contains("hidden"));
+  });
   document
     .getElementById("closeModalBtn")
     .addEventListener("click", closeProModal);
@@ -906,5 +1106,11 @@ function renderCrossLink() {
 
 loadState();
 bindEvents();
+renderTemplates();
+try {
+  setTemplatesHidden(localStorage.getItem(STORAGE_TEMPLATES_HIDDEN_KEY) === "1");
+} catch {
+  setTemplatesHidden(false);
+}
 renderCrossLink();
 render();

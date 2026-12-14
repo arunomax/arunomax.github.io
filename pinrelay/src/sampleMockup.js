@@ -60,7 +60,7 @@ export function createSampleMockupDataUrl() {
   ctx.fill();
   ctx.fillStyle = "#94a3b8";
   ctx.font = "500 13px system-ui, -apple-system, sans-serif";
-  ctx.fillText("https://acmecloud.demo/launch-v2", 352, 27);
+  ctx.fillText("https://www.example.com/launch-v2", 352, 27);
 
   // Site navbar
   ctx.fillStyle = "rgba(15, 23, 42, 0.72)";

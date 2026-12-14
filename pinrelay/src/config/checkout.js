@@ -16,7 +16,7 @@ export const CHECKOUT_CONFIG = {
       label: "Solo Pro",
       priceDisplay: "$15 USD / month",
       ctaLabel: "Start Solo Pro — $15 USD/mo",
-      paymentNote: "Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI",
+      paymentNote: "Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI · 14-day guarantee",
       // LIVE Payment Link (USD — Adaptive Pricing converts locally)
       paymentLink: "https://buy.stripe.com/9B67sMfe2fZS0j5dPpejK0b",
     },

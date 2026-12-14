@@ -45,7 +45,7 @@
       <div class="brand">
         <a href="../" class="back-link">&larr; ArunoMax Labs</a>
         <h1>PinRelay</h1>
-        <p>Drop numbered visual feedback pins on any screenshot, export client sign-off HTML, and copy 1-click AI fix prompts — zero signup.</p>
+        <p>Drop numbered pins on any screenshot or mockup, export a zero-login client review page, and copy a 1-click AI fix prompt for Cursor or Claude Code. Zero signup.</p>
       </div>
       <div class="controls-bar">
         <div class="board-switcher" aria-label="Board selector">
@@ -71,6 +71,17 @@
       </div>
     </section>
 
+    <section id="templatesPanel" class="panel templates-panel" aria-label="Start from a sample review board">
+      <div class="templates-head">
+        <div class="templates-head-text">
+          <strong>Start from a Sample Review Board</strong>
+          <span class="templates-sub">1 click loads a sample mockup with ready-made pins. Edit, re-pin, or drop your own screenshot.</span>
+        </div>
+        <button type="button" id="toggleTemplatesBtn" class="btn btn-ghost btn-sm" aria-expanded="true" aria-controls="templatesGrid">Hide</button>
+      </div>
+      <div id="templatesGrid" class="templates-grid" role="group" aria-label="Sample review board templates"></div>
+    </section>
+
     <main class="workspace-grid">
       <section class="panel canvas-panel">
         <div class="canvas-hint-bar">
@@ -88,8 +99,19 @@
 
         <div class="prompt-preview-box">
           <div class="prompt-preview-head">
-            <strong>AI Fix Prompt Preview (Cursor / Claude Code / Lovable / Bolt)</strong>
+            <strong>AI Fix Prompt Preview</strong>
             <span id="promptCapNote" class="pin-coords"></span>
+          </div>
+          <div class="ai-target-row" role="group" aria-label="Tailor the prompt for your AI coding tool">
+            <span class="ai-target-label">Paste into:</span>
+            <button type="button" class="ai-target-pill" data-target="cursor" aria-pressed="true">Cursor</button>
+            <button type="button" class="ai-target-pill" data-target="claude" aria-pressed="false">Claude Code</button>
+            <button type="button" class="ai-target-pill" data-target="lovable" aria-pressed="false">Lovable / Bolt</button>
+            <button type="button" class="ai-target-pill" data-target="markdown" aria-pressed="false">Plain Markdown</button>
+          </div>
+          <div id="promptProCallout" class="prompt-pro-callout hidden" role="status">
+            <span id="promptProCalloutText"></span>
+            <button type="button" id="promptProCalloutBtn" class="btn btn-pro btn-sm">See Pro</button>
           </div>
           <pre id="promptPreview"></pre>
         </div>
@@ -146,8 +168,8 @@
 
     <section class="upsell-bar" id="upsellBar">
       <div>
-        <strong>Unlock Unlimited Boards, Unbranded PNGs &amp; Client Sign-Off Packs</strong>
-        <p>Free stores up to 3 local boards &amp; 5-pin AI prompts. Upgrade once with Launch Pass ($59 USD) or Solo Pro ($15 USD/mo).</p>
+        <strong>Unlimited Boards, Unbranded PNGs, Client Review Packs</strong>
+        <p>Free stores 3 local boards and 5-pin AI prompts. Upgrade once with Launch Pass ($59 USD one-time) or Solo Pro ($15 USD/mo).</p>
       </div>
       <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
     </section>
@@ -158,22 +180,7 @@
       <span>PinRelay — 100% browser-local visual feedback &amp; AI fix-prompt markup.</span>
       <span>More free tools: <a href="../stepmorph/">StepMorph</a> · <a href="../dealpulse/">DealPulse</a> · <a href="../freelancer-rate-calc/">Freelancer Rate Calc</a> · <a href="../realmargincalc/">RealMarginCalc</a> · <a href="../listingstudio/">ListingStudio</a> · <a href="../compare/visual-website-feedback-tool/">Comparison Guide</a></span>
       <span>&copy; 2026 ArunoMax Labs · <a href="../">All Tools</a> · <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></span>
-          <div class="listed-on" role="group" aria-label="Listed on tool directories">
-        <span class="listed-on__label">Listed On</span>
-        <a class="dir-badge" href="https://twelve.tools" target="_blank" rel="noopener" aria-label="Featured on Twelve Tools">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="2.5" r="1.2"/><circle cx="8" cy="2.5" r="1.2"/><circle cx="13" cy="2.5" r="1.2"/><circle cx="3" cy="6.5" r="1.2"/><circle cx="8" cy="6.5" r="1.2"/><circle cx="13" cy="6.5" r="1.2"/><circle cx="3" cy="10.5" r="1.2"/><circle cx="8" cy="10.5" r="1.2"/><circle cx="13" cy="10.5" r="1.2"/><circle cx="3" cy="14.5" r="1.2"/><circle cx="8" cy="14.5" r="1.2"/><circle cx="13" cy="14.5" r="1.2"/></g></svg>
-          <span>Twelve Tools</span>
-        </a>
-        <a class="dir-badge" href="https://fazier.com" target="_blank" rel="noopener" aria-label="Featured on Fazier">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1.2l1.75 4.35L14.1 7.3l-4.35 1.75L8 13.4 6.25 9.05 1.9 7.3l4.35-1.75z"/></svg>
-          <span>Fazier</span>
-        </a>
-        <!-- LaunchIgniter: swap href to https://launchigniter.com/product/<slug>?ref=badge-<slug> once the product draft in /submit assigns the slug -->
-        <a class="dir-badge" href="https://launchigniter.com" target="_blank" rel="noopener" aria-label="Featured on LaunchIgniter">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.3 1.2L4 8.7h3.1L6.4 14.8l5.6-8H8.8z"/></svg>
-          <span>LaunchIgniter</span>
-        </a>
-      </div>
+
 </footer>
   </div>
 
@@ -184,12 +191,54 @@
         <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm">Close</button>
       </div>
 
+      <p id="proDynamicCallout" class="pro-dynamic-callout" role="status"></p>
+
+      <div class="pro-compare-wrap" aria-label="Free versus Pro feature comparison">
+        <table class="pro-compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Free</th>
+              <th scope="col" class="col-pro">Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Local review boards</td>
+              <td>3</td>
+              <td class="col-pro">Unlimited</td>
+            </tr>
+            <tr>
+              <td>AI Fix Prompt pins</td>
+              <td>First 5</td>
+              <td class="col-pro">Every pin</td>
+            </tr>
+            <tr>
+              <td>Annotated PNG export</td>
+              <td>Watermark</td>
+              <td class="col-pro">Unbranded</td>
+            </tr>
+            <tr>
+              <td>Client Review HTML</td>
+              <td>Board #1</td>
+              <td class="col-pro">All boards</td>
+            </tr>
+            <tr>
+              <td>Sample boards &amp; AI tool targets</td>
+              <td>✓</td>
+              <td class="col-pro">✓</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="plan-grid">
       <div class="plan-box plan-featured">
         <div class="plan-head">
           <h4>Launch Pass — $59 USD one-time</h4>
           <span class="badge-pro">Best Value</span>
         </div>
-        <p class="plan-desc">Pay once for unlimited local boards, full unlimited-pin AI Fix Prompts, clean unbranded PNG exports, and standalone Client Review HTML packs.</p>
+        <p class="plan-desc">Pay once for unlimited local boards, unlimited-pin AI Fix Prompts, unbranded PNG exports, and standalone Client Review HTML packs. About 4 months of Solo Pro ($15/mo = $60).</p>
         <div class="plan-actions">
           <button type="button" id="checkoutLaunchPassBtn" class="btn btn-pro">Unlock Launch Pass — $59 USD</button>
         </div>
@@ -200,11 +249,12 @@
         <div class="plan-head">
           <h4>Solo Pro — $15 USD / month</h4>
         </div>
-        <p class="plan-desc">All PinRelay Pro features — unlimited boards, unbranded PNG &amp; HTML client packs, and unlimited AI prompts — with flexible monthly billing.</p>
+        <p class="plan-desc">Unlimited boards, unbranded PNG &amp; HTML client packs, unlimited AI prompts. Billed monthly, cancel anytime.</p>
         <div class="plan-actions">
           <button type="button" id="checkoutSoloProBtn" class="btn">Start Solo Pro — $15 USD/mo</button>
         </div>
-        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI · 14-day guarantee</p>
+      </div>
       </div>
 
       <div id="proUnlockedBox" class="plan-box hidden">
