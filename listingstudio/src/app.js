@@ -1,10 +1,13 @@
 import { CHECKOUT_CONFIG } from "./config/checkout.js";
 import { SAMPLE_LISTING, auditListing } from "./engine.js";
+import { getStarterPreset, resolveResetListing } from "./presets.js";
+import { buildAuditReportHtml } from "./exporter.js";
 
 const STORAGE_PRO_KEY = "ls_pro_unlocked";
 
 let state = {
   input: { ...SAMPLE_LISTING },
+  samplePresetId: null,
   proUnlocked: false,
 };
 
@@ -66,6 +69,11 @@ function render() {
 
   document.querySelectorAll("[data-platform]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.platform === r.id);
+  });
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    const isActive = btn.dataset.preset === state.samplePresetId;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
   });
 
   document.getElementById("titleCounter").textContent = `${audit.titleLen} / ${r.titleMax} chars`;
@@ -158,6 +166,21 @@ function exportListingCsv() {
   showToast("Exported clean listing CSV.");
 }
 
+function exportAuditReport() {
+  const audit = auditListing(state.input);
+  const html = buildAuditReportHtml(state.input, audit);
+  const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `listingstudio-${audit.rule.id}-audit-report.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Exported free offline audit report.");
+}
+
 async function sha256Hex(text) {
   if (!window.crypto || !window.crypto.subtle) return null;
   const data = new TextEncoder().encode(text);
@@ -197,9 +220,22 @@ async function applyUnlockCode() {
 }
 
 function bindEvents() {
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = getStarterPreset(btn.dataset.preset);
+      if (!preset) return;
+      state.input = { ...preset.listing };
+      state.samplePresetId = preset.id;
+      syncInputs();
+      render();
+      showToast(`Loaded ${preset.name} sample preset.`);
+    });
+  });
+
   document.querySelectorAll("[data-platform]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.input.platform = btn.dataset.platform;
+      state.samplePresetId = null;
       render();
     });
   });
@@ -238,11 +274,14 @@ function bindEvents() {
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
-    state.input = { ...SAMPLE_LISTING };
+    const preset = getStarterPreset(state.samplePresetId);
+    state.input = resolveResetListing(state.samplePresetId, SAMPLE_LISTING);
     syncInputs();
     render();
+    showToast(preset ? `Reset to ${preset.name} sample preset.` : "Reset to original Etsy sample.");
   });
 
+  document.getElementById("exportAuditHtmlBtn").addEventListener("click", exportAuditReport);
   document.getElementById("exportCsvBtn").addEventListener("click", exportListingCsv);
   document.getElementById("openProBtn").addEventListener("click", openProModal);
   document.getElementById("upsellOpenBtn").addEventListener("click", openProModal);

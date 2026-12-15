@@ -60,6 +60,37 @@
 
     <aside id="crossLinkBar" class="cross-link hidden" aria-label="Related tool"></aside>
 
+    <section class="preset-bar" aria-labelledby="presetTitle">
+      <div class="preset-head">
+        <div>
+          <h2 id="presetTitle">Sample Marketplace Presets <span class="sample-badge">Editable samples</span></h2>
+          <p>Load realistic sample copy in one click, then make it yours. Nothing about your listing leaves your browser.</p>
+        </div>
+      </div>
+      <div class="preset-grid" role="group" aria-label="Marketplace sample presets">
+        <button type="button" class="preset-btn" data-preset="etsy-handmade" aria-pressed="false">
+          <span class="preset-platform">Etsy Handmade</span>
+          <strong>Ceramic Pour-Over Coffee Dripper</strong>
+          <span class="preset-price">$42.00 USD · Sample</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="amazon-fba" aria-pressed="false">
+          <span class="preset-platform">Amazon FBA</span>
+          <strong>Insulated Stainless Travel Tumbler 32oz</strong>
+          <span class="preset-price">$34.99 USD · Sample</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="shopify-dtc" aria-pressed="false">
+          <span class="preset-platform">Shopify DTC</span>
+          <strong>Merino Wool Everyday Crew Socks</strong>
+          <span class="preset-price">$28.00 USD · Sample</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="tiktok-shop" aria-pressed="false">
+          <span class="preset-platform">TikTok Shop</span>
+          <strong>Magnetic LED Vanity Mirror</strong>
+          <span class="preset-price">$29.50 USD · Sample</span>
+        </button>
+      </div>
+    </section>
+
     <main class="grid">
       <section class="panel">
         <h2>
@@ -95,6 +126,7 @@
         <div class="actions">
           <button type="button" id="dedupeTagsBtn" class="btn">Deduplicate &amp; Trim Tags</button>
           <button type="button" id="copyTagsBtn" class="btn">Copy Clean Tags</button>
+          <button type="button" id="exportAuditHtmlBtn" class="btn">Export Audit Report (.html)</button>
           <button type="button" id="exportCsvBtn" class="btn">Export Listing CSV (Pro)</button>
         </div>
       </section>
@@ -143,22 +175,6 @@
       <span>ListingStudio — 100% browser-local SEO &amp; tag auditing.</span>
       <span>More free tools: <a href="../realmargincalc/">RealMarginCalc</a> · <a href="../freelancer-rate-calc/">Freelancer Rate Calc</a> · <a href="../pinrelay/">PinRelay</a> · <a href="../stepmorph/">StepMorph</a> · <a href="../dealpulse/">DealPulse</a> · <a href="../compare/marketplace-listing-seo-tool/">SEO Guide</a></span>
       <span>&copy; 2026 ArunoMax Labs · <a href="../">All Tools</a> · <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></span>
-          <div class="listed-on" role="group" aria-label="Listed on tool directories">
-        <span class="listed-on__label">Listed On</span>
-        <a class="dir-badge" href="https://twelve.tools" target="_blank" rel="noopener" aria-label="Featured on Twelve Tools">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="2.5" r="1.2"/><circle cx="8" cy="2.5" r="1.2"/><circle cx="13" cy="2.5" r="1.2"/><circle cx="3" cy="6.5" r="1.2"/><circle cx="8" cy="6.5" r="1.2"/><circle cx="13" cy="6.5" r="1.2"/><circle cx="3" cy="10.5" r="1.2"/><circle cx="8" cy="10.5" r="1.2"/><circle cx="13" cy="10.5" r="1.2"/><circle cx="3" cy="14.5" r="1.2"/><circle cx="8" cy="14.5" r="1.2"/><circle cx="13" cy="14.5" r="1.2"/></g></svg>
-          <span>Twelve Tools</span>
-        </a>
-        <a class="dir-badge" href="https://fazier.com" target="_blank" rel="noopener" aria-label="Featured on Fazier">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1.2l1.75 4.35L14.1 7.3l-4.35 1.75L8 13.4 6.25 9.05 1.9 7.3l4.35-1.75z"/></svg>
-          <span>Fazier</span>
-        </a>
-        <!-- LaunchIgniter: swap href to https://launchigniter.com/product/<slug>?ref=badge-<slug> once the product draft in /submit assigns the slug -->
-        <a class="dir-badge" href="https://launchigniter.com" target="_blank" rel="noopener" aria-label="Featured on LaunchIgniter">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.3 1.2L4 8.7h3.1L6.4 14.8l5.6-8H8.8z"/></svg>
-          <span>LaunchIgniter</span>
-        </a>
-      </div>
 </footer>
   </div>
 
@@ -189,7 +205,7 @@
         <div class="plan-actions">
           <button type="button" id="checkoutMonthlyBtn" class="btn">Start Pro Monthly — $18 USD/mo</button>
         </div>
-        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI</p>
+        <p class="pay-methods-note">Cancel anytime · Apple Pay · Google Pay · Card · Link · UPI · 14-day guarantee</p>
       </div>
 
       <div id="proAssets" class="plan-box hidden">
