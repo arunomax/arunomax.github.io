@@ -217,6 +217,62 @@ textarea { resize: vertical; }
 .cross-link span { font-size: 0.8rem; color: var(--muted); }
 .cross-link a.btn { text-decoration: none; }
 
+/* --- Companion digital kit strip (below main workspace) --- */
+.companion-strip {
+  margin-top: 14px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.companion-copy {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.companion-kicker {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+.companion-copy strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.companion-copy p {
+  margin: 3px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.companion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.companion-actions a.btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 520px) {
+  .companion-actions {
+    width: 100%;
+  }
+  .companion-actions a.btn {
+    flex: 1 1 auto;
+  }
+}
+
 /* --- "Listed On" directory badge row: inline SVG + self-hosted pills, strict-CSP safe --- */
 .listed-on {
   flex-basis: 100%;

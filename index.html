@@ -229,6 +229,29 @@
       background: rgba(52, 211, 153, 0.14);
       color: var(--ok);
     }
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+    .kits-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .kits-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      max-width: 720px;
+    }
+    .kits-note {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
     .cat-tag {
       font-size: 0.74rem;
       color: var(--muted);
@@ -342,6 +365,7 @@
       <div class="header-right">
         <nav aria-label="Primary navigation">
           <a href="#apps">Apps</a>
+          <a href="#kits">Kits</a>
           <a href="#policies">Policies</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -477,6 +501,69 @@
         </div>
       </section>
 
+      <section id="kits">
+        <div class="kits-header">
+          <h2>Playbooks &amp; Templates</h2>
+          <a href="https://payhip.com/arunomaxlabs" target="_blank" rel="noopener noreferrer">Browse Payhip Storefront &rarr;</a>
+        </div>
+        <p class="kits-sub">
+          Offline Excel workbooks, checklists, and seller playbooks built to pair with RealMarginCalc and ListingStudio.
+        </p>
+        <div class="grid">
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">Instant Download</span>
+              <span class="cat-tag">Payhip Kit</span>
+            </div>
+            <h3>Seller True-Margin Kit (Standalone)</h3>
+            <p>
+              Offline Excel True-Margin Workbook, Playbook PDF, and Quick-Start Guide for pricing Etsy,
+              Amazon FBA, Shopify, TikTok Shop, and eBay SKUs with confidence.
+            </p>
+            <div class="price-line">
+              <strong>$15 USD</strong> one-time &middot; 14-day guarantee
+            </div>
+            <a class="cta-btn" href="https://payhip.com/b/1KBtp" target="_blank" rel="noopener noreferrer">Get Standalone Kit &mdash; $15 USD &rarr;</a>
+          </article>
+
+          <article class="card featured">
+            <div class="card-top">
+              <span class="badge badge-gold">Best Value</span>
+              <span class="cat-tag">Payhip Bundle</span>
+            </div>
+            <h3>Complete Seller Bundle</h3>
+            <p>
+              Everything in the Standalone Kit (Excel True-Margin Workbook, Playbook PDF, Quick-Start Guide)
+              plus the 24-Point Listing Audit Checklist PDF for pre-launch QA.
+            </p>
+            <div class="price-line">
+              <strong>$24 USD</strong> one-time &middot; 14-day guarantee
+            </div>
+            <a class="cta-btn" href="https://payhip.com/b/k0WFJ" target="_blank" rel="noopener noreferrer">Get Complete Bundle &mdash; $24 USD &rarr;</a>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">Kindle eBook</span>
+              <span class="cat-tag">Amazon KDP</span>
+            </div>
+            <h3>The Marketplace Seller True-Margin Playbook</h3>
+            <p>
+              Compact companion Kindle edition walking through 5-platform fee stacks, reverse-margin pricing,
+              return drag, and Etsy Offsite Ads shock.
+            </p>
+            <div class="price-line">
+              <strong>$6.99 USD</strong> &middot; Instant Kindle delivery
+            </div>
+            <a class="cta-btn" href="https://www.amazon.com/dp/B0HVYNBQWQ" target="_blank" rel="noopener noreferrer">Read on Amazon Kindle &mdash; $6.99 USD &rarr;</a>
+          </article>
+        </div>
+        <p class="kits-note">
+          Payhip kits include instant download and the ArunoMax Labs 14-day refund guarantee (<a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a>).
+          Amazon Kindle eBooks deliver instantly under Amazon&rsquo;s standard Kindle return policy.
+        </p>
+      </section>
+
       <section id="guides">
         <h2>Tool Comparisons &amp; Buyer Guides</h2>
         <div class="policy-grid">
@@ -569,7 +656,6 @@
           <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1.2l1.75 4.35L14.1 7.3l-4.35 1.75L8 13.4 6.25 9.05 1.9 7.3l4.35-1.75z"/></svg>
           <span>Fazier</span>
         </a>
-        <!-- LaunchIgniter: swap href to https://launchigniter.com/product/<slug>?ref=badge-<slug> once the product draft in /submit assigns the slug -->
         <a class="dir-badge" href="https://launchigniter.com" target="_blank" rel="noopener" aria-label="Featured on LaunchIgniter">
           <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.3 1.2L4 8.7h3.1L6.4 14.8l5.6-8H8.8z"/></svg>
           <span>LaunchIgniter</span>
