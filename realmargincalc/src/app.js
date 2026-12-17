@@ -1,4 +1,6 @@
 import { CHECKOUT_CONFIG } from "./config/checkout.js";
+import { SELLER_STARTER_PRESETS, DEFAULT_PRESET_ID, getSellerPresetById } from "./presets.js";
+import { buildMarginBriefHtml } from "./exporter.js";
 import {
   CURRENCIES,
   DEFAULT_FX_RATES,
@@ -15,6 +17,7 @@ const STORAGE_PRO_KEY = "rmc_pro_unlocked";
 const STORAGE_SKUS_KEY = "rmc_saved_skus";
 
 let state = {
+  activePresetId: DEFAULT_PRESET_ID,
   inputs: { ...DEFAULT_SAMPLE_INPUTS },
   fxRates: { ...DEFAULT_FX_RATES },
   presets: clonePresets(),
@@ -24,7 +27,7 @@ let state = {
 
 function sanitizeSavedSku(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const allowedCurrencies = ["USD", "AUD", "GBP", "EUR", "CAD", "NZD", "INR", "SGD", "JPY"];
+  const allowedCurrencies = ["USD", "AUD", "GBP", "EUR", "CAD", "NZD", "INR", "SGD", "JPY"]; // INTERNAL multi-currency option
   const num = (v, fallback, min = 0, max = 1e7) => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
@@ -111,8 +114,10 @@ function renderSavedSkus() {
     const loadBtn = createEl("button", "load", `${sku.skuName || "Untitled SKU"} (${sku.currency} ${Number(sku.sellingPrice).toFixed(2)})`);
     loadBtn.type = "button";
     loadBtn.addEventListener("click", () => {
+      state.activePresetId = null;
       state.inputs = { ...DEFAULT_SAMPLE_INPUTS, ...sku };
       syncInputsToDom();
+      renderStarterPresets();
       renderResults();
       showToast(`Loaded "${sku.skuName || "SKU"}"`);
     });
@@ -222,11 +227,44 @@ function buildCard(id) {
   return card;
 }
 
-function renderMarginRescue(results, fxRate) {
-  const panel = document.getElementById("marginRescuePanel");
-  if (!panel) return;
-  panel.replaceChildren();
+function renderStarterPresets() {
+  const list = document.getElementById("starterPresetsList");
+  if (!list) return;
+  list.replaceChildren();
+  SELLER_STARTER_PRESETS.forEach((preset) => {
+    const isActive = preset.id === state.activePresetId;
+    const chip = createEl("button", isActive ? "preset-chip active" : "preset-chip", preset.label);
+    chip.type = "button";
+    chip.dataset.presetId = preset.id;
+    chip.setAttribute("aria-pressed", isActive ? "true" : "false");
+    chip.addEventListener("click", () => applyStarterPreset(preset.id));
+    list.appendChild(chip);
+  });
+}
 
+function applyStarterPreset(presetId, { notify = true } = {}) {
+  const preset = getSellerPresetById(presetId);
+  if (!preset) return;
+  state.activePresetId = preset.id;
+  state.inputs = {
+    ...state.inputs,
+    skuName: preset.skuName,
+    sellingPrice: preset.sellingPrice,
+    cogs: preset.cogs,
+    sellerShipping: preset.sellerShipping,
+    buyerShipping: preset.buyerShipping,
+    adSpend: preset.adSpend,
+    returnReservePct: preset.returnReservePct,
+  };
+  syncInputsToDom();
+  renderStarterPresets();
+  renderResults();
+  if (notify) {
+    showToast(`Loaded "${preset.label}" starter preset (${preset.skuName}).`);
+  }
+}
+
+function computeMarginRescueSummary(results, fxRate) {
   const cur = state.inputs.currency;
   const okResults = results.filter((r) => r.status === "ok" && Number.isFinite(r.netProfit));
   const sorted = [...results].sort((a, b) => {
@@ -249,6 +287,145 @@ function renderMarginRescue(results, fxRate) {
     okResults.every((r) => Number.isFinite(r.netMarginPct) && r.netMarginPct >= 20);
   const needsRescue = hasLoss || bestMargin < 20;
 
+  const statusText = hasLoss
+    ? "Margin Rescue: Loss Detected"
+    : needsRescue
+      ? "Margin Rescue: Below 20% Margin"
+      : allHealthy
+        ? "All Channels >= 20% Margin"
+        : "Best Channel >= 20% Margin";
+  const tone = hasLoss ? "bad" : needsRescue ? "warn" : "good";
+
+  const fixes = [];
+  if (needsRescue) {
+    if (state.inputs.mode === "forward") {
+      const totalRev = okResults.length ? okResults[0].totalRevenue : 0;
+      if (totalRev <= 0) {
+        const rev25 = calculateReverseForPlatform(
+          { ...state.inputs, targetMarginPct: 25 },
+          state.presets.shopify,
+          fxRate
+        );
+        if (rev25.status === "ok" && Number.isFinite(rev25.requiredPrice) && rev25.requiredPrice > 0) {
+          fixes.push({
+            lead: "Starting price:",
+            text: `Price at ${fmtMoney(rev25.requiredPrice, cur)} on Shopify (lowest fee channel) to hit a 25% net margin.`,
+          });
+        } else {
+          fixes.push({
+            lead: "Add selling price:",
+            text: `Enter a selling price above ${fmtMoney(0, cur)} to compute platform profit and margin fixes.`,
+          });
+        }
+        if (state.inputs.adSpend > 0) {
+          fixes.push({
+            lead: "Ad-spend stop:",
+            text: `Hold ad spend (${fmtMoney(state.inputs.adSpend, cur)}/unit) until your selling price covers unit costs.`,
+          });
+        }
+      } else if (okResults.length) {
+        const best = sorted.find((r) => r.status === "ok" && Number.isFinite(r.netProfit));
+        const worst = [...sorted].reverse().find((r) => r.status === "ok" && Number.isFinite(r.netProfit));
+
+        if (worst) {
+          const rev25 = calculateReverseForPlatform(
+            { ...state.inputs, targetMarginPct: 25 },
+            state.presets[worst.platformId],
+            fxRate
+          );
+          if (
+            rev25.status === "ok" &&
+            Number.isFinite(rev25.requiredPrice) &&
+            rev25.requiredPrice > state.inputs.sellingPrice
+          ) {
+            const lift = rev25.requiredPrice - state.inputs.sellingPrice;
+            fixes.push({
+              lead: "Price lift:",
+              text: `Raise ${worst.platformName} price by +${fmtMoney(lift, cur)} (to ${fmtMoney(rev25.requiredPrice, cur)}) to reach a 25% net margin.`,
+            });
+          } else if (rev25.status === "impossible") {
+            fixes.push({
+              lead: "Fee ceiling:",
+              text: `${worst.platformName} fees + return reserve block a 25% margin; disable extra fee toggles or trim return drag.`,
+            });
+          }
+
+          if (state.inputs.adSpend > 0) {
+            if (worst.profitBeforeAds <= 0) {
+              fixes.push({
+                lead: "Ad-spend stop:",
+                text: `Cut ${worst.platformName} ad spend (${fmtMoney(state.inputs.adSpend, cur)}/unit) and trim ${fmtMoney(Math.abs(worst.profitBeforeAds), cur)} from COGS/shipping; this SKU loses money before ads.`,
+              });
+            } else if (worst.netProfit < 0) {
+              const maxAd = Math.max(0, worst.profitBeforeAds);
+              const cut = Math.max(0, state.inputs.adSpend - maxAd);
+              fixes.push({
+                lead: "Ad-spend cap:",
+                text: `Cap ${worst.platformName} ad spend at ${fmtMoney(maxAd, cur)}/unit (cut ${fmtMoney(cut, cur)}) to stop losing money per order.`,
+              });
+            } else {
+              const maxAd20 = Math.max(0, worst.profitBeforeAds - worst.totalRevenue * 0.2);
+              fixes.push({
+                lead: "Ad-spend cap:",
+                text: `Cap ${worst.platformName} ad spend at ${fmtMoney(maxAd20, cur)}/unit (down from ${fmtMoney(state.inputs.adSpend, cur)}) to clear 20% net margin.`,
+              });
+            }
+          } else {
+            const shortfall20 = Math.max(0, worst.totalRevenue * 0.2 - worst.netProfit);
+            if (shortfall20 > 0) {
+              const targetCogs = Math.max(0, state.inputs.cogs - shortfall20);
+              fixes.push({
+                lead: "Unit-cost cap:",
+                text: `Trim ${fmtMoney(shortfall20, cur)} from unit cost/shipping (COGS target ${fmtMoney(targetCogs, cur)}) to clear 20% margin on ${worst.platformName}.`,
+              });
+            }
+          }
+
+          if (best && best.platformId !== worst.platformId && best.netProfit > worst.netProfit) {
+            const gain = best.netProfit - worst.netProfit;
+            fixes.push({
+              lead: "Channel shift:",
+              text: `Shift orders from ${worst.platformName} to ${best.platformName} for +${fmtMoney(gain, cur)}/unit (${best.netMarginPct.toFixed(1)}% vs ${worst.netMarginPct.toFixed(1)}% margin).`,
+            });
+          }
+        }
+      }
+    } else {
+      const impossible = results.filter((r) => r.status === "impossible");
+      if (impossible.length) {
+        const names = impossible.map((r) => r.platformName).join(", ");
+        fixes.push({
+          lead: "Unreachable margin:",
+          text: `${names} cannot hit ${state.inputs.targetMarginPct}% net margin under current fees + return reserve; lower target margin or disable extra fee toggles.`,
+        });
+      }
+      if (bestMargin < 20 && okResults.length) {
+        fixes.push({
+          lead: "Thin target:",
+          text: `Target margin is under 20%; raise Target Net Margin % to 20-25% to leave buffer for ad swings and returns.`,
+        });
+      }
+      if (okResults.length) {
+        const lowestPrice = [...okResults].sort((a, b) => a.requiredPrice - b.requiredPrice)[0];
+        fixes.push({
+          lead: "Lowest price channel:",
+          text: `${lowestPrice.platformName} hits your target at ${fmtMoney(lowestPrice.requiredPrice, cur)} (${fmtMoney(lowestPrice.netProfit, cur)}/unit net).`,
+        });
+      }
+    }
+  }
+
+  return { okResults, sorted, hasLoss, bestMargin, allHealthy, needsRescue, statusText, tone, fixes: fixes.slice(0, 3) };
+}
+
+function renderMarginRescue(results, fxRate) {
+  const panel = document.getElementById("marginRescuePanel");
+  if (!panel) return;
+  panel.replaceChildren();
+
+  const cur = state.inputs.currency;
+  const { okResults, sorted, hasLoss, needsRescue, statusText, fixes } = computeMarginRescueSummary(results, fxRate);
+
   panel.className = "rescue-panel";
   if (hasLoss) {
     panel.classList.add("rescue-danger");
@@ -261,13 +438,7 @@ function renderMarginRescue(results, fxRate) {
   const statusBadge = createEl(
     "span",
     hasLoss ? "badge badge-bad" : needsRescue ? "badge badge-warn" : "badge",
-    hasLoss
-      ? "Margin Rescue: Loss Detected"
-      : needsRescue
-        ? "Margin Rescue: Below 20% Margin"
-        : allHealthy
-          ? "All Channels >= 20% Margin"
-          : "Best Channel >= 20% Margin"
+    statusText
   );
   head.appendChild(statusBadge);
   panel.appendChild(head);
@@ -315,131 +486,12 @@ function renderMarginRescue(results, fxRate) {
 
   panel.appendChild(bars);
 
-  if (!needsRescue) return;
-
-  const fixes = [];
-  if (state.inputs.mode === "forward") {
-    const totalRev = okResults.length ? okResults[0].totalRevenue : 0;
-    if (totalRev <= 0) {
-      const rev25 = calculateReverseForPlatform(
-        { ...state.inputs, targetMarginPct: 25 },
-        state.presets.shopify,
-        fxRate
-      );
-      if (rev25.status === "ok" && Number.isFinite(rev25.requiredPrice) && rev25.requiredPrice > 0) {
-        fixes.push({
-          lead: "Starting price:",
-          text: `Price at ${fmtMoney(rev25.requiredPrice, cur)} on Shopify (lowest fee channel) to hit a 25% net margin.`,
-        });
-      } else {
-        fixes.push({
-          lead: "Add selling price:",
-          text: `Enter a selling price above ${fmtMoney(0, cur)} to compute platform profit and margin fixes.`,
-        });
-      }
-      if (state.inputs.adSpend > 0) {
-        fixes.push({
-          lead: "Ad-spend stop:",
-          text: `Hold ad spend (${fmtMoney(state.inputs.adSpend, cur)}/unit) until your selling price covers unit costs.`,
-        });
-      }
-    } else if (okResults.length) {
-      const best = sorted.find((r) => r.status === "ok" && Number.isFinite(r.netProfit));
-      const worst = [...sorted].reverse().find((r) => r.status === "ok" && Number.isFinite(r.netProfit));
-
-      if (worst) {
-        const rev25 = calculateReverseForPlatform(
-          { ...state.inputs, targetMarginPct: 25 },
-          state.presets[worst.platformId],
-          fxRate
-        );
-        if (
-          rev25.status === "ok" &&
-          Number.isFinite(rev25.requiredPrice) &&
-          rev25.requiredPrice > state.inputs.sellingPrice
-        ) {
-          const lift = rev25.requiredPrice - state.inputs.sellingPrice;
-          fixes.push({
-            lead: "Price lift:",
-            text: `Raise ${worst.platformName} price by +${fmtMoney(lift, cur)} (to ${fmtMoney(rev25.requiredPrice, cur)}) to reach a 25% net margin.`,
-          });
-        } else if (rev25.status === "impossible") {
-          fixes.push({
-            lead: "Fee ceiling:",
-            text: `${worst.platformName} fees + return reserve block a 25% margin; disable extra fee toggles or trim return drag.`,
-          });
-        }
-
-        if (state.inputs.adSpend > 0) {
-          if (worst.profitBeforeAds <= 0) {
-            fixes.push({
-              lead: "Ad-spend stop:",
-              text: `Cut ${worst.platformName} ad spend (${fmtMoney(state.inputs.adSpend, cur)}/unit) and trim ${fmtMoney(Math.abs(worst.profitBeforeAds), cur)} from COGS/shipping; this SKU loses money before ads.`,
-            });
-          } else if (worst.netProfit < 0) {
-            const maxAd = Math.max(0, worst.profitBeforeAds);
-            const cut = Math.max(0, state.inputs.adSpend - maxAd);
-            fixes.push({
-              lead: "Ad-spend cap:",
-              text: `Cap ${worst.platformName} ad spend at ${fmtMoney(maxAd, cur)}/unit (cut ${fmtMoney(cut, cur)}) to stop losing money per order.`,
-            });
-          } else {
-            const maxAd20 = Math.max(0, worst.profitBeforeAds - worst.totalRevenue * 0.2);
-            fixes.push({
-              lead: "Ad-spend cap:",
-              text: `Cap ${worst.platformName} ad spend at ${fmtMoney(maxAd20, cur)}/unit (down from ${fmtMoney(state.inputs.adSpend, cur)}) to clear 20% net margin.`,
-            });
-          }
-        } else {
-          const shortfall20 = Math.max(0, worst.totalRevenue * 0.2 - worst.netProfit);
-          if (shortfall20 > 0) {
-            const targetCogs = Math.max(0, state.inputs.cogs - shortfall20);
-            fixes.push({
-              lead: "Unit-cost cap:",
-              text: `Trim ${fmtMoney(shortfall20, cur)} from unit cost/shipping (COGS target ${fmtMoney(targetCogs, cur)}) to clear 20% margin on ${worst.platformName}.`,
-            });
-          }
-        }
-
-        if (best && best.platformId !== worst.platformId && best.netProfit > worst.netProfit) {
-          const gain = best.netProfit - worst.netProfit;
-          fixes.push({
-            lead: "Channel shift:",
-            text: `Shift orders from ${worst.platformName} to ${best.platformName} for +${fmtMoney(gain, cur)}/unit (${best.netMarginPct.toFixed(1)}% vs ${worst.netMarginPct.toFixed(1)}% margin).`,
-          });
-        }
-      }
-    }
-  } else {
-    const impossible = results.filter((r) => r.status === "impossible");
-    if (impossible.length) {
-      const names = impossible.map((r) => r.platformName).join(", ");
-      fixes.push({
-        lead: "Unreachable margin:",
-        text: `${names} cannot hit ${state.inputs.targetMarginPct}% net margin under current fees + return reserve; lower target margin or disable extra fee toggles.`,
-      });
-    }
-    if (bestMargin < 20 && okResults.length) {
-      fixes.push({
-        lead: "Thin target:",
-        text: `Target margin is under 20%; raise Target Net Margin % to 20-25% to leave buffer for ad swings and returns.`,
-      });
-    }
-    if (okResults.length) {
-      const lowestPrice = [...okResults].sort((a, b) => a.requiredPrice - b.requiredPrice)[0];
-      fixes.push({
-        lead: "Lowest price channel:",
-        text: `${lowestPrice.platformName} hits your target at ${fmtMoney(lowestPrice.requiredPrice, cur)} (${fmtMoney(lowestPrice.netProfit, cur)}/unit net).`,
-      });
-    }
-  }
-
-  if (!fixes.length) return;
+  if (!needsRescue || !fixes.length) return;
 
   const box = createEl("div", "rescue-fixes");
   box.appendChild(createEl("div", "rescue-fixes-label", "Margin Rescue Actions"));
   const ul = createEl("ul", "rescue-list");
-  fixes.slice(0, 3).forEach((fix) => {
+  fixes.forEach((fix) => {
     const li = document.createElement("li");
     li.append(createEl("strong", "", `${fix.lead} `), document.createTextNode(fix.text));
     ul.appendChild(li);
@@ -484,9 +536,9 @@ function renderDynamicProCopy(results, fxRate) {
       .sort((a, b) => a.netProfit - b.netProfit)[0];
 
     if (worstLoss) {
-      upsellSub.textContent = `Losing ${fmtMoney(Math.abs(worstLoss.netProfit), cur)}/unit on ${worstLoss.platformName}. Save every product locally and export all 5 platforms to CSV. $48 USD Lifetime or $18 USD/mo.`;
+      upsellSub.textContent = `Losing ${fmtMoney(Math.abs(worstLoss.netProfit), cur)}/unit on ${worstLoss.platformName}. Free Offline Margin Brief (.html) included; unlock unlimited SKUs & 5-platform CSV export — $48 USD Lifetime or $18 USD/mo (14-day guarantee).`;
     } else {
-      upsellSub.textContent = "Save every product locally and export pricing sheets. $48 USD Lifetime or $18 USD/mo.";
+      upsellSub.textContent = "Free Offline Margin Brief (.html) included. Unlock unlimited local SKUs & 5-platform CSV export — $48 USD Lifetime or $18 USD/mo (14-day guarantee).";
     }
   }
 }
@@ -661,6 +713,30 @@ function closeProModal() {
   document.getElementById("proModal").classList.remove("open");
 }
 
+function exportMarginBrief() {
+  const { results, bestId, fxRate } = calculateAllPlatforms(state.inputs, state.presets, state.fxRates);
+  const rescueSummary = computeMarginRescueSummary(results, fxRate);
+  const html = buildMarginBriefHtml({
+    inputs: state.inputs,
+    results,
+    bestId,
+    fxRate,
+    presets: state.presets,
+    rescueSummary,
+  });
+  const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const slug = (state.inputs.skuName || "sku").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "sku";
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `realmargincalc-${slug}-margin-brief.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Exported offline 5-platform Margin Brief (.html).");
+}
+
 function exportCsv() {
   if (!state.proUnlocked) {
     openProModal();
@@ -801,20 +877,32 @@ function bindEvents() {
   });
 
   document.getElementById("oaExampleBtn").addEventListener("click", () => {
+    state.activePresetId = null;
     state.inputs = { ...state.inputs, ...OA_FLIP_EXAMPLE, currency: "USD" };
     state.presets.amazon = clonePresets().amazon;
     syncInputsToDom();
+    renderStarterPresets();
     renderResults();
     showToast("Loaded OA example (sample): $15 buy → $39 sale, $2.00 prep, default FBA fee.");
   });
 
   document.getElementById("resetSampleBtn").addEventListener("click", () => {
-    state.inputs = { ...DEFAULT_SAMPLE_INPUTS };
-    state.fxRates = { ...DEFAULT_FX_RATES };
-    state.presets = clonePresets();
+    const preset = getSellerPresetById(state.activePresetId) || getSellerPresetById(DEFAULT_PRESET_ID);
+    state.activePresetId = preset.id;
+    state.inputs = {
+      ...state.inputs,
+      skuName: preset.skuName,
+      sellingPrice: preset.sellingPrice,
+      cogs: preset.cogs,
+      sellerShipping: preset.sellerShipping,
+      buyerShipping: preset.buyerShipping,
+      adSpend: preset.adSpend,
+      returnReservePct: preset.returnReservePct,
+    };
     syncInputsToDom();
+    renderStarterPresets();
     renderResults();
-    showToast("Reset to default sample SKU and 2026 fee presets.");
+    showToast(`Reset to "${preset.label}" baseline (mode, scenario toggles & fee overrides kept).`);
   });
 
   document.getElementById("saveSkuBtn").addEventListener("click", () => {
@@ -829,6 +917,7 @@ function bindEvents() {
     showToast(`Saved "${state.inputs.skuName || "SKU"}" locally.`);
   });
 
+  document.getElementById("exportBriefBtn").addEventListener("click", exportMarginBrief);
   document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
   document.getElementById("openProBtn").addEventListener("click", openProModal);
   document.getElementById("upsellOpenBtn").addEventListener("click", openProModal);
@@ -888,5 +977,6 @@ loadPersistence();
 syncInputsToDom();
 bindEvents();
 renderCrossLink();
+renderStarterPresets();
 renderSavedSkus();
 renderResults();

@@ -4,12 +4,14 @@ export const CHECKOUT_CONFIG = {
     monthly: {
       label: "Pro Monthly",
       priceDisplay: "$18 USD / month",
+      guarantee: "14-day guarantee",
       // LIVE Stripe Payment Link (USD)
       stripePaymentLink: "https://buy.stripe.com/8x2bJ22rgaFyd5R12DejK05",
     },
     lifetime: {
       label: "Lifetime Pro + Seller Pricing Bundle",
       priceDisplay: "$48 USD one-time",
+      guarantee: "14-day guarantee",
       // LIVE Stripe Payment Link (USD)
       stripePaymentLink: "https://buy.stripe.com/9B64gAfe25le8PB7r1ejK06",
     },

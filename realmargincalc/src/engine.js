@@ -1,6 +1,6 @@
 export const CURRENCIES = {
   USD: { symbol: "$", code: "USD", label: "USD ($)" },
-  AUD: { symbol: "A$", code: "AUD", label: "AUD (A$)" },
+  AUD: { symbol: "A$", code: "AUD", label: "AUD (A$)" }, // INTERNAL multi-currency calculator option
   GBP: { symbol: "£", code: "GBP", label: "GBP (£)" },
   EUR: { symbol: "€", code: "EUR", label: "EUR (€)" },
   CAD: { symbol: "C$", code: "CAD", label: "CAD (C$)" },
@@ -13,7 +13,7 @@ export const CURRENCIES = {
 // Static v1 reference FX rates (1 USD = X currency). Editable by user in UI.
 export const DEFAULT_FX_RATES = {
   USD: 1.0,
-  AUD: 1.54,
+  AUD: 1.54, // INTERNAL multi-currency calculator option
   GBP: 0.79,
   EUR: 0.92,
   CAD: 1.39,

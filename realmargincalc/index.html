@@ -72,8 +72,13 @@
       <section class="panel" aria-label="Product Cost Inputs">
         <h2>
           <span>Product &amp; Ad Inputs</span>
-          <button type="button" id="resetSampleBtn" class="btn btn-ghost btn-sm">Reset Sample</button>
+          <button type="button" id="resetSampleBtn" class="btn btn-ghost btn-sm">Reset Preset</button>
         </h2>
+
+        <div class="preset-bar" role="group" aria-label="Seller starter presets (sample scenarios)">
+          <div class="preset-bar-label">Starter Presets <span class="preset-bar-hint">(Sample)</span></div>
+          <div id="starterPresetsList" class="preset-pills"></div>
+        </div>
 
         <div class="field">
           <label for="skuName">Product Name / SKU</label>
@@ -137,6 +142,7 @@
         </div>
 
         <div class="chip-row">
+          <button type="button" id="exportBriefBtn" class="btn btn-primary">Export Margin Brief (.html)</button>
           <button type="button" id="saveSkuBtn" class="btn">Save SKU (Pro)</button>
           <button type="button" id="exportCsvBtn" class="btn">Export CSV (Pro)</button>
         </div>
@@ -155,7 +161,7 @@
         <div class="upsell-bar">
           <div>
             <strong>Unlimited Saved SKUs &amp; CSV Export</strong>
-            <p id="upsellSubtext">Save every product locally and export pricing sheets. $48 USD Lifetime or $18 USD/mo.</p>
+            <p id="upsellSubtext">Free Offline Margin Brief (.html) included. Unlock unlimited local SKUs &amp; 5-platform CSV export &mdash; $48 USD Lifetime or $18 USD/mo (14-day guarantee).</p>
           </div>
           <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro</button>
         </div>
@@ -218,6 +224,11 @@
             <td class="cell-yes">&#10003;</td>
           </tr>
           <tr>
+            <td>Offline 5-platform Margin Brief (.html)</td>
+            <td class="cell-yes">&#10003;</td>
+            <td class="cell-yes">&#10003;</td>
+          </tr>
+          <tr>
             <td>Unlimited saved local SKUs</td>
             <td class="cell-cap">1 SKU</td>
             <td class="cell-yes">&#10003;</td>
@@ -253,7 +264,7 @@
         <div class="plan-actions">
           <button type="button" id="stripeMonthlyBtn" class="btn">Start Pro Monthly &mdash; $18 USD/mo</button>
         </div>
-        <p class="pay-methods-note">Cancel anytime &middot; Apple Pay &middot; Google Pay &middot; Card &middot; Link</p>
+        <p class="pay-methods-note">Cancel anytime &middot; Apple Pay &middot; Google Pay &middot; Card &middot; Link &middot; 14-day guarantee</p>
       </div>
 
       <div id="proBundleLinks" class="plan-box hidden">
