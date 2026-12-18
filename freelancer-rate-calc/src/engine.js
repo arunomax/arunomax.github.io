@@ -1,6 +1,6 @@
 export const CURRENCIES = {
   USD: { code: "USD", symbol: "$", label: "USD ($)" },
-  AUD: { code: "AUD", symbol: "A$", label: "AUD (A$)" },
+  AUD: { code: "AUD", symbol: "A$", label: "AUD (A$)" }, // INTERNAL multi-currency option
   GBP: { code: "GBP", symbol: "£", label: "GBP (£)" },
   EUR: { code: "EUR", symbol: "€", label: "EUR (€)" },
   CAD: { code: "CAD", symbol: "C$", label: "CAD (C$)" },
@@ -73,8 +73,8 @@ export const REGION_PRESETS = {
   },
   AU: {
     region: "AU",
-    label: "Australia (AUD)",
-    currencyCode: "AUD",
+    label: "AU (AUD)", // INTERNAL multi-currency option
+    currencyCode: "AUD", // INTERNAL multi-currency option
     desiredTakeHome: 100000,
     monthlyOverhead: 500,
     hoursPerWeek: 40,
@@ -162,7 +162,7 @@ export function calculateFreelancerRates(inputs) {
   const IactualNaive = ((Rnaive * Hbill) - Oannual) * (1 - t - s);
   const shortfall = Inet - IactualNaive;
 
-  const showAuGstFlag = inputs.region === "AU" && inputs.currencyCode === "AUD" && Rannual > 75000;
+  const showAuGstFlag = inputs.region === "AU" && inputs.currencyCode === "AUD" && Rannual > 75000; // INTERNAL multi-currency option
 
   return {
     status: "ok",

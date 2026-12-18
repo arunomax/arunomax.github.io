@@ -1,7 +1,7 @@
 # Client Project Proposal Template
 
 **Prepared for:** [Client Name / Company]
-**Prepared by:** [Your Name / Studio Name] ([Tax ID / EIN / VAT / ABN if applicable])
+**Prepared by:** [Your Name / Studio Name] ([Tax ID / EIN / VAT if applicable])
 **Date:** [YYYY-MM-DD]
 **Valid until:** [YYYY-MM-DD + 14 days]
 

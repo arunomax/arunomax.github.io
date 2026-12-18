@@ -79,6 +79,11 @@
           <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">Reset Defaults</button>
         </h2>
 
+        <div class="preset-bar" role="group" aria-label="Starter presets (sample scenarios)">
+          <div class="preset-bar-label">Starter Presets <span class="preset-bar-hint">(Sample)</span></div>
+          <div id="starterPresetsList" class="preset-pills"></div>
+        </div>
+
         <div class="field">
           <label for="scenarioName">Scenario Label</label>
           <input type="text" id="scenarioName" placeholder="e.g., Senior Designer Retainer Target">
@@ -168,6 +173,7 @@
 
           <div class="action-row">
             <button type="button" id="copySummaryBtn" class="btn">Copy Summary</button>
+            <button type="button" id="exportHtmlBtn" class="btn btn-primary">Export Rate Card (.html)</button>
             <button type="button" id="saveScenarioBtn" class="btn">Save Scenario (Pro)</button>
             <button type="button" id="exportCsvBtn" class="btn">Export Rate Card CSV (Pro)</button>
           </div>
@@ -218,7 +224,7 @@
           <div class="upsell-bar">
             <div>
               <strong>Save Unlimited Client Scenarios &amp; Download Quoting Templates</strong>
-              <p>Unlock unlimited scenarios, CSV rate-card export, plus Proposal, Invoice &amp; Rate Planner templates ($24 USD one-time).</p>
+              <p>Unlock unlimited scenarios, CSV rate-card export, plus Proposal, Invoice &amp; Rate Planner templates ($24 USD one-time, 14-day guarantee).</p>
             </div>
             <button type="button" id="upsellOpenBtn" class="btn btn-pro">★ Unlock Pro Bundle</button>
           </div>
@@ -229,30 +235,17 @@
     <aside id="crossLinkBar" class="cross-link hidden" aria-label="Related tool"></aside>
 
     <footer class="footer">
-      <span>Planning estimate only — not personal tax or financial advice. Calculations run 100% locally in your browser.</span>
+      <span>Planning estimate only — not personal tax or financial advice. Inputs and rate calculations stay locally in your browser.</span>
       <span>More free tools: <a href="../dealpulse/">DealPulse</a> · <a href="../pinrelay/">PinRelay</a> · <a href="../stepmorph/">StepMorph</a> · <a href="../realmargincalc/">RealMarginCalc</a> · <a href="../listingstudio/">ListingStudio</a> · <a href="../compare/freelance-hourly-rate-calculator/">Rate Guide</a></span>
       <span>&copy; 2026 ArunoMax Labs · <a href="../">All Tools</a> · <a href="mailto:support@arunomaxlabs.com">support@arunomaxlabs.com</a></span>
-          <div class="listed-on" role="group" aria-label="Listed on tool directories">
+      <div class="listed-on" role="group" aria-label="Listed on tool directories">
         <span class="listed-on__label">Listed On</span>
-        <a class="dir-badge" href="https://twelve.tools" target="_blank" rel="noopener" aria-label="Featured on Twelve Tools">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="2.5" r="1.2"/><circle cx="8" cy="2.5" r="1.2"/><circle cx="13" cy="2.5" r="1.2"/><circle cx="3" cy="6.5" r="1.2"/><circle cx="8" cy="6.5" r="1.2"/><circle cx="13" cy="6.5" r="1.2"/><circle cx="3" cy="10.5" r="1.2"/><circle cx="8" cy="10.5" r="1.2"/><circle cx="13" cy="10.5" r="1.2"/><circle cx="3" cy="14.5" r="1.2"/><circle cx="8" cy="14.5" r="1.2"/><circle cx="13" cy="14.5" r="1.2"/></g></svg>
-          <span>Twelve Tools</span>
-        </a>
-        <a class="dir-badge" href="https://fazier.com" target="_blank" rel="noopener" aria-label="Featured on Fazier">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1.2l1.75 4.35L14.1 7.3l-4.35 1.75L8 13.4 6.25 9.05 1.9 7.3l4.35-1.75z"/></svg>
-          <span>Fazier</span>
-        </a>
-        <!-- LaunchIgniter: swap href to https://launchigniter.com/product/<slug>?ref=badge-<slug> once the product draft in /submit assigns the slug -->
-        <a class="dir-badge" href="https://launchigniter.com" target="_blank" rel="noopener" aria-label="Featured on LaunchIgniter">
-          <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.3 1.2L4 8.7h3.1L6.4 14.8l5.6-8H8.8z"/></svg>
-          <span>LaunchIgniter</span>
-        </a>
         <a class="dir-badge" href="https://www.saashub.com/arunomax-freelancer-rate-calc" target="_blank" rel="noopener noreferrer" aria-label="Approved on SaaSHub">
           <svg class="dir-badge__icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5 8 2 2 4-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
           <span>Approved on SaaSHub</span>
         </a>
       </div>
-</footer>
+    </footer>
   </div>
 
   <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proTitle">

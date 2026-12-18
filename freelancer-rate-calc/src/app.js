@@ -1,11 +1,14 @@
 import { CHECKOUT_CONFIG } from "./config/checkout.js";
 import { CURRENCIES, REGION_PRESETS, calculateFreelancerRates } from "./engine.js";
+import { buildRateCardHtml } from "./exporter.js";
+import { STARTER_PRESETS, getStarterPresetById } from "./presets.js";
 
 const STORAGE_PRO_KEY = "frc_pro_unlocked";
 const STORAGE_SCENARIOS_KEY = "frc_saved_scenarios";
 
 let state = {
   inputs: { ...REGION_PRESETS.GLOBAL, scenarioName: "Global Freelancer Target" },
+  activePresetId: null,
   proUnlocked: false,
   savedScenarios: [],
 };
@@ -46,7 +49,7 @@ function loadPersistence() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        state.savedScenarios = parsed.map(sanitizeSavedScenario).filter(Boolean).slice(0, 200);
+        state.savedScenarios = parsed.map(sanitizeSavedScenario).filter(Boolean);
       }
     }
   } catch {
@@ -80,6 +83,47 @@ function fmtCurrencyRound(val, currencyCode) {
   return val < 0 ? `-${sym}${abs}` : `${sym}${abs}`;
 }
 
+function applyStarterPreset(preset, { silent = false } = {}) {
+  const regionBase = REGION_PRESETS[preset.region] || REGION_PRESETS.GLOBAL;
+  state.activePresetId = preset.id;
+  state.inputs = {
+    ...regionBase,
+    region: preset.region,
+    currencyCode: preset.currencyCode,
+    scenarioName: preset.name,
+    desiredTakeHome: preset.desiredTakeHome,
+    monthlyOverhead: preset.monthlyOverhead,
+    hoursPerWeek: preset.hoursPerWeek,
+    leaveWeeks: preset.leaveWeeks,
+    nonBillablePct: preset.nonBillablePct,
+    taxPct: preset.taxPct,
+    retirementPct: preset.retirementPct,
+    projectHours: preset.projectHours,
+  };
+  syncInputsToDom();
+  renderStarterPresets();
+  render();
+  if (!silent) {
+    showToast(`Loaded "${preset.name}" starter preset.`);
+  }
+}
+
+function renderStarterPresets() {
+  const container = document.getElementById("starterPresetsList");
+  if (!container) return;
+  container.replaceChildren();
+  STARTER_PRESETS.forEach((preset) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-chip" + (state.activePresetId === preset.id ? " active" : "");
+    btn.dataset.presetId = preset.id;
+    btn.setAttribute("aria-pressed", state.activePresetId === preset.id ? "true" : "false");
+    btn.textContent = preset.name;
+    btn.addEventListener("click", () => applyStarterPreset(preset));
+    container.appendChild(btn);
+  });
+}
+
 function renderSavedScenarios() {
   const container = document.getElementById("savedScenariosList");
   container.replaceChildren();
@@ -104,8 +148,10 @@ function renderSavedScenarios() {
     loadBtn.className = "load";
     loadBtn.textContent = `${sc.scenarioName || sc.region} (${sc.currencyCode} ${Number(sc.desiredTakeHome).toLocaleString()})`;
     loadBtn.addEventListener("click", () => {
+      state.activePresetId = null;
       state.inputs = { ...REGION_PRESETS[sc.region || "GLOBAL"], ...sc };
       syncInputsToDom();
+      renderStarterPresets();
       render();
       showToast(`Loaded "${sc.scenarioName || sc.region}"`);
     });
@@ -155,7 +201,7 @@ function render() {
 
   if (res.showAuGstFlag) {
     gstBanner.textContent =
-      `AU GST Threshold Notice: Required annual gross (${fmtCurrency(res.requiredAnnualGross, "AUD")}) exceeds the A$75,000 GST threshold. Quote ${fmtCurrency(res.trueHourlyRate, "AUD")}/hr ex-GST or ${fmtCurrency(res.trueHourlyRateIncGst, "AUD")}/hr inc-GST (+10%).`;
+      `AU GST Threshold Notice: Required annual gross (${fmtCurrency(res.requiredAnnualGross, "AUD")}) exceeds the A$75,000 GST threshold. Quote ${fmtCurrency(res.trueHourlyRate, "AUD")}/hr ex-GST or ${fmtCurrency(res.trueHourlyRateIncGst, "AUD")}/hr inc-GST (+10%).`; // INTERNAL multi-currency option
     gstBanner.classList.remove("hidden");
   } else {
     gstBanner.classList.add("hidden");
@@ -164,16 +210,21 @@ function render() {
   // Naive 2,080h Comparison
   document.getElementById("naiveRateVal").textContent = `${fmtCurrency(res.naiveHourlyRate, cur)}/hr`;
   document.getElementById("trueCompareVal").textContent = `${fmtCurrency(res.trueHourlyRate, cur)}/hr`;
-  document.getElementById("gapMeta").textContent = `+${fmtCurrency(res.underchargeGapHr, cur)}/hr (+${res.upliftPct.toFixed(0)}% uplift needed)`;
+  document.getElementById("gapMeta").textContent =
+    res.underchargeGapHr >= 0
+      ? `+${fmtCurrency(res.underchargeGapHr, cur)}/hr (+${res.upliftPct.toFixed(0)}% uplift needed)`
+      : `-${fmtCurrency(Math.abs(res.underchargeGapHr), cur)}/hr (${res.upliftPct.toFixed(0)}% below naive 2,080h rate)`;
 
   const maxRate = Math.max(res.trueHourlyRate, res.naiveHourlyRate, 1);
   document.getElementById("naiveBarFill").style.width = `${Math.min(100, (res.naiveHourlyRate / maxRate) * 100)}%`;
-  document.getElementById("trueBarFill").style.width = "100%";
+  document.getElementById("trueBarFill").style.width = `${Math.min(100, (res.trueHourlyRate / maxRate) * 100)}%`;
   document.getElementById("naiveBarLabel").textContent = `${fmtCurrency(res.naiveHourlyRate, cur)}/hr`;
   document.getElementById("trueBarLabel").textContent = `${fmtCurrency(res.trueHourlyRate, cur)}/hr`;
 
   document.getElementById("realityBox").textContent =
-    `Reality Check: Charging the naive ${fmtCurrency(res.naiveHourlyRate, cur)}/hr rate across ${Math.round(res.billableHours).toLocaleString()} real billable hours leaves only ${fmtCurrency(res.actualTakeHomeAtNaive, cur)}/yr take-home — a hidden shortfall of ${fmtCurrency(res.shortfallAtNaive, cur)}/yr.`;
+    res.shortfallAtNaive >= 0
+      ? `Reality Check: Charging the naive ${fmtCurrency(res.naiveHourlyRate, cur)}/hr rate across ${Math.round(res.billableHours).toLocaleString()} real billable hours leaves only ${fmtCurrency(res.actualTakeHomeAtNaive, cur)}/yr take-home — a hidden shortfall of ${fmtCurrency(res.shortfallAtNaive, cur)}/yr.`
+      : `Reality Check: Charging the naive ${fmtCurrency(res.naiveHourlyRate, cur)}/hr rate across ${Math.round(res.billableHours).toLocaleString()} real billable hours yields ${fmtCurrency(res.actualTakeHomeAtNaive, cur)}/yr take-home — a surplus of ${fmtCurrency(Math.abs(res.shortfallAtNaive), cur)}/yr above your target.`;
 
   // Annual Breakdown Stacked Bar
   const tot = Math.max(res.requiredAnnualGross, 1);
@@ -229,6 +280,30 @@ function openProModal() {
 
 function closeProModal() {
   document.getElementById("proModal").classList.remove("open");
+}
+
+function exportRateCardHtml() {
+  const res = calculateFreelancerRates(state.inputs);
+  if (res.status !== "ok") {
+    showToast("Fix impossible inputs before exporting.");
+    return;
+  }
+  const html = buildRateCardHtml(state.inputs, res);
+  const slug = String(state.inputs.scenarioName || state.inputs.region || "rate-card")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48) || "rate-card";
+  const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `freelancer-rate-card-${slug}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Exported offline Rate Card (.html).");
 }
 
 function exportRateCardCsv() {
@@ -288,8 +363,10 @@ async function sha256Hex(text) {
 function bindEvents() {
   document.getElementById("regionSelect").addEventListener("change", (e) => {
     const preset = REGION_PRESETS[e.target.value] || REGION_PRESETS.GLOBAL;
+    state.activePresetId = null;
     state.inputs = { ...preset, scenarioName: `${preset.label.split(" ")[0]} Baseline` };
     syncInputsToDom();
+    renderStarterPresets();
     render();
     showToast(`Loaded ${preset.label} planning baseline.`);
   });
@@ -331,11 +408,18 @@ function bindEvents() {
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
-    const preset = REGION_PRESETS[state.inputs.region] || REGION_PRESETS.GLOBAL;
-    state.inputs = { ...preset, scenarioName: `${preset.label.split(" ")[0]} Default` };
+    const activePreset = state.activePresetId ? getStarterPresetById(state.activePresetId) : null;
+    if (activePreset) {
+      applyStarterPreset(activePreset, { silent: true });
+      showToast(`Reset to "${activePreset.name}" preset.`);
+      return;
+    }
+    state.activePresetId = null;
+    state.inputs = { ...REGION_PRESETS.GLOBAL, scenarioName: "Global Freelancer Target" };
     syncInputsToDom();
+    renderStarterPresets();
     render();
-    showToast("Reset to region planning baseline.");
+    showToast("Reset to Global Baseline defaults.");
   });
 
   document.getElementById("copySummaryBtn").addEventListener("click", async () => {
@@ -367,6 +451,7 @@ function bindEvents() {
     showToast("Saved scenario locally.");
   });
 
+  document.getElementById("exportHtmlBtn").addEventListener("click", exportRateCardHtml);
   document.getElementById("exportCsvBtn").addEventListener("click", exportRateCardCsv);
   document.getElementById("openProBtn").addEventListener("click", openProModal);
   document.getElementById("upsellOpenBtn").addEventListener("click", openProModal);
@@ -440,6 +525,7 @@ function renderCrossLink() {
 
 loadPersistence();
 syncInputsToDom();
+renderStarterPresets();
 bindEvents();
 renderCrossLink();
 renderSavedScenarios();
