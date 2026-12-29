@@ -941,3 +941,41 @@ select:focus, input:focus {
   .listed-on__label { flex-basis: 100%; }
   .dir-badge { padding: 5px 9px; font-size: 0.74rem; }
 }
+
+/* --- Zero-server shareable scenario link banner & inline status --- */
+.share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 14px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: var(--radius);
+  background: rgba(56, 189, 248, 0.1);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.share-banner span {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.share-status {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  font-size: 0.76rem;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.share-fallback-input {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  padding: 6px 8px;
+}

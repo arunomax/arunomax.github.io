@@ -2,6 +2,12 @@ import { CHECKOUT_CONFIG } from "./config/checkout.js";
 import { SELLER_STARTER_PRESETS, DEFAULT_PRESET_ID, getSellerPresetById } from "./presets.js";
 import { buildMarginBriefHtml } from "./exporter.js";
 import {
+  SHARE_HASH_PREFIX,
+  encodeScenario,
+  decodeScenario,
+  isShareHash,
+} from "./shareLink.js";
+import {
   CURRENCIES,
   DEFAULT_FX_RATES,
   DEFAULT_SAMPLE_INPUTS,
@@ -798,6 +804,162 @@ function exportCsv() {
   showToast("Exported 5-platform comparison CSV.");
 }
 
+function buildCurrentShareUrl() {
+  const encoded = encodeScenario(state.inputs, state.presets, state.fxRates);
+  const base =
+    window.location.origin && window.location.origin !== "null"
+      ? `${window.location.origin}${window.location.pathname}`
+      : window.location.href.split("#")[0].split("?")[0];
+  return `${base}${SHARE_HASH_PREFIX}${encoded}`;
+}
+
+function setShareLinkStatus(message, fallbackUrl = "") {
+  const statusEl = document.getElementById("shareLinkStatus");
+  if (!statusEl) return;
+  statusEl.replaceChildren();
+  if (!message) {
+    statusEl.classList.add("hidden");
+    return;
+  }
+  statusEl.appendChild(createEl("div", "", message));
+  if (fallbackUrl) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.readOnly = true;
+    input.className = "share-fallback-input";
+    input.value = fallbackUrl;
+    input.setAttribute("aria-label", "Shareable scenario URL");
+    statusEl.appendChild(input);
+    input.focus();
+    input.select();
+  }
+  statusEl.classList.remove("hidden");
+}
+
+function copyTextViaTempInput(text) {
+  try {
+    const temp = document.createElement("input");
+    temp.type = "text";
+    temp.readOnly = true;
+    temp.value = text;
+    temp.style.position = "fixed";
+    temp.style.opacity = "0";
+    temp.style.pointerEvents = "none";
+    document.body.appendChild(temp);
+    temp.focus();
+    temp.select();
+    const ok = document.execCommand("copy");
+    temp.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+async function copyShareLink() {
+  const url = buildCurrentShareUrl();
+  let copied = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+  if (!copied) {
+    copied = copyTextViaTempInput(url);
+  }
+  if (copied) {
+    const msg = "Share link copied. Scenario stays in the URL hash and is never sent to a server.";
+    setShareLinkStatus(msg);
+    showToast(msg);
+  } else {
+    setShareLinkStatus("Copy this link manually. Scenario stays in the URL hash and is never sent to a server:", url);
+    showToast("Share link ready below (stays in the URL hash, never sent to a server).");
+  }
+}
+
+function showSharedScenarioBanner(skuName) {
+  const banner = document.getElementById("sharedScenarioBanner");
+  const textEl = document.getElementById("sharedScenarioText");
+  if (!banner || !textEl) return;
+  textEl.textContent = skuName
+    ? `Loaded shared scenario locally: ${skuName}`
+    : "Loaded shared scenario locally";
+  banner.classList.remove("hidden");
+}
+
+function hideSharedScenarioBanner() {
+  const banner = document.getElementById("sharedScenarioBanner");
+  if (banner) banner.classList.add("hidden");
+}
+
+function applySharedScenario(scenario) {
+  state.activePresetId = null;
+  state.presets = clonePresets();
+  state.fxRates = { ...DEFAULT_FX_RATES };
+  state.inputs = {
+    ...DEFAULT_SAMPLE_INPUTS,
+    mode: scenario.mode,
+    currency: scenario.currency,
+    skuName: scenario.skuName,
+    sellingPrice: scenario.sellingPrice,
+    targetMarginPct: scenario.targetMarginPct,
+    cogs: scenario.cogs,
+    sellerShipping: scenario.sellerShipping,
+    buyerShipping: scenario.buyerShipping,
+    adSpend: scenario.adSpend,
+    returnReservePct: scenario.returnReservePct,
+    oaFlip: scenario.oaFlip,
+    prepInboundFee: scenario.prepInboundFee,
+  };
+  if (scenario.currency !== "USD") {
+    state.fxRates[scenario.currency] = scenario.fxRate;
+  }
+  state.presets.etsy.extraEnabled = Boolean(scenario.etsyShock);
+  if (scenario.fees) {
+    Object.keys(scenario.fees).forEach((id) => {
+      if (!state.presets[id]) return;
+      const overrides = scenario.fees[id];
+      Object.keys(overrides).forEach((field) => {
+        state.presets[id][field] = overrides[field];
+      });
+    });
+  }
+  syncInputsToDom();
+  renderStarterPresets();
+  renderResults();
+  showSharedScenarioBanner(scenario.skuName);
+}
+
+function hydrateFromHash() {
+  const hash = window.location.hash || "";
+  if (!isShareHash(hash)) {
+    hideSharedScenarioBanner();
+    return false;
+  }
+  const scenario = decodeScenario(hash);
+  if (!scenario) {
+    hideSharedScenarioBanner();
+    return false;
+  }
+  applySharedScenario(scenario);
+  return true;
+}
+
+function clearShareLink() {
+  try {
+    const cleanUrl = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", cleanUrl);
+  } catch {
+    // ignore history errors on restricted origins
+  }
+  hideSharedScenarioBanner();
+  setShareLinkStatus("");
+  showToast("Cleared share link from URL.");
+}
+
 function handleCheckoutClick(url, label) {
   if (!url || url.includes("PLACEHOLDER_")) {
     showToast(`${label}: Checkout placeholder — live payment link pending founder setup.`);
@@ -918,7 +1080,12 @@ function bindEvents() {
   });
 
   document.getElementById("exportBriefBtn").addEventListener("click", exportMarginBrief);
+  document.getElementById("copyShareLinkBtn").addEventListener("click", copyShareLink);
+  document.getElementById("clearShareLinkBtn").addEventListener("click", clearShareLink);
   document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+  window.addEventListener("hashchange", () => {
+    hydrateFromHash();
+  });
   document.getElementById("openProBtn").addEventListener("click", openProModal);
   document.getElementById("upsellOpenBtn").addEventListener("click", openProModal);
   document.getElementById("closeModalBtn").addEventListener("click", closeProModal);
@@ -979,4 +1146,6 @@ bindEvents();
 renderCrossLink();
 renderStarterPresets();
 renderSavedSkus();
-renderResults();
+if (!hydrateFromHash()) {
+  renderResults();
+}

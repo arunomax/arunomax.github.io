@@ -324,3 +324,44 @@ textarea { resize: vertical; }
   .listed-on__label { flex-basis: 100%; }
   .dir-badge { padding: 5px 9px; font-size: 0.74rem; }
 }
+
+/* --- Zero-server shareable listing audit link banner & inline status --- */
+.share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: var(--radius);
+  background: rgba(56, 189, 248, 0.1);
+  font-size: 0.82rem;
+}
+.share-banner span { min-width: 0; word-break: break-word; }
+.share-privacy-note {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.share-status {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  font-size: 0.78rem;
+  color: var(--text);
+  word-break: break-word;
+}
+.share-status-error {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.1);
+}
+input[type="text"].share-fallback-input {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  padding: 6px 8px;
+  min-width: 0;
+}

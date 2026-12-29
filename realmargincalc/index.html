@@ -68,6 +68,11 @@
 
     <aside id="crossLinkBar" class="cross-link hidden" aria-label="Related tool"></aside>
 
+    <div id="sharedScenarioBanner" class="share-banner hidden" role="status" aria-live="polite">
+      <span id="sharedScenarioText">Loaded shared scenario locally</span>
+      <button type="button" id="clearShareLinkBtn" class="btn btn-ghost btn-sm">Clear link</button>
+    </div>
+
     <main class="main-grid">
       <section class="panel" aria-label="Product Cost Inputs">
         <h2>
@@ -143,9 +148,11 @@
 
         <div class="chip-row">
           <button type="button" id="exportBriefBtn" class="btn btn-primary">Export Margin Brief (.html)</button>
+          <button type="button" id="copyShareLinkBtn" class="btn">Copy Share Link</button>
           <button type="button" id="saveSkuBtn" class="btn">Save SKU (Pro)</button>
           <button type="button" id="exportCsvBtn" class="btn">Export CSV (Pro)</button>
         </div>
+        <div id="shareLinkStatus" class="share-status hidden" role="status" aria-live="polite"></div>
 
         <div class="saved-skus">
           <h3>Saved SKUs <span id="skuLimitBadge" class="p-sub"></span></h3>

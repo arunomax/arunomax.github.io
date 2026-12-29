@@ -13,7 +13,7 @@
   <meta property="og:description" content="Side-by-side comparison of ListingStudio vs subscription SEO dashboards (eRank, Marmalead, Alura). Browser-local SERP + mobile truncation preview and 1-click tag deduplicator.">
   <meta property="og:url" content="https://arunomaxlabs.com/compare/marketplace-listing-seo-tool/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Etsy SEO Tool &amp; Marketplace Listing Validator Alternative &mdash; ListingStudio">
+  <meta name="twitter:title" content="Etsy SEO Tool &amp; Listing Validator Alternative &mdash; ListingStudio">
   <meta name="twitter:description" content="Validate Etsy, Amazon, Shopify, and TikTok Shop titles, tags, mobile truncation, and policy rules locally in your browser with zero signup.">
   <script type="application/ld+json">
   {
@@ -60,7 +60,7 @@
             "name": "Is ListingStudio free to start, and do I need to connect my shop?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. ListingStudio has a Free Core that works immediately in your browser with no account or store OAuth connection required. Optional Pro upgrades are $18 USD/mo or $48 USD one-time."
+              "text": "Yes. ListingStudio has a Free Core that works immediately in your browser with no account or store OAuth connection required, including 4 marketplace starter presets and a free hardened offline Listing Audit Report (.html) export. Optional Pro upgrades are $18 USD/mo or $48 USD one-time, backed by a 14-day guarantee."
             }
           }
         ]
@@ -356,6 +356,48 @@
       gap: 10px;
     }
     .cta-banner p { color: var(--muted); font-size: 0.95rem; max-width: 720px; }
+    .companion-strip {
+      margin-top: 22px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .companion-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+    }
+    .companion-strip h3 { font-size: 1rem; color: var(--text); }
+    .companion-strip p { color: var(--muted); font-size: 0.88rem; }
+    .companion-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .companion-link {
+      display: inline-block;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .companion-link:hover { border-color: var(--accent-2); text-decoration: none; }
+    .companion-link.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1020;
+      border-color: transparent;
+    }
     .related-links {
       margin-top: 28px;
       font-size: 0.88rem;
@@ -410,17 +452,18 @@
         <h1>Marketplace Listing SEO Tool Alternative: ListingStudio vs Subscription SEO Suites</h1>
         <p class="lead">
           Dashboard suites like eRank, Marmalead, and Alura are built around keyword databases and account-gated
-          analytics. <strong>ListingStudio</strong> focuses on fast pre-publish execution: live Google SERP and mobile
-          truncation previews, 1-click tag deduplication, and policy checks across Etsy, Amazon, Shopify SEO, and
-          TikTok Shop &mdash; 100% browser-local with zero signup.
+          analytics. <strong>ListingStudio</strong> focuses on fast pre-publish execution: 4 marketplace starter
+          presets, live Google SERP and mobile truncation previews, 1-click tag deduplication, policy checks across
+          Etsy, Amazon, Shopify SEO, and TikTok Shop, and a free hardened offline Listing Audit Report (.html) export
+          in your browser with zero signup.
         </p>
         <div class="cta-row">
           <a class="cta-btn" href="../../listingstudio/">Open ListingStudio Free &rarr;</a>
           <a class="cta-btn-gold" href="../../realmargincalc/">Check Profit in RealMarginCalc &rarr;</a>
         </div>
         <div class="fact-bar">
-          <span class="fact-chip"><strong>Free Core</strong> &middot; $18 USD/mo or $48 USD one-time</span>
-          <span class="fact-chip"><strong>100% Browser-Local</strong> &middot; Zero Signup</span>
+          <span class="fact-chip"><strong>Free Core</strong> &middot; 4 Starter Presets + Offline Audit Report (.html)</span>
+          <span class="fact-chip"><strong>Pro</strong> &middot; $18 USD/mo or $48 USD one-time &middot; 14-day guarantee</span>
           <span class="fact-chip"><strong>4 Channels</strong> &middot; Etsy, Amazon, Shopify &amp; TikTok Shop</span>
         </div>
       </div>
@@ -479,7 +522,13 @@
                 <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
               </tr>
               <tr>
-                <td>One-time Pro purchase option ($48 USD) alongside monthly ($18 USD/mo)</td>
+                <td>4 marketplace starter presets + free hardened offline Listing Audit Report (.html) export</td>
+                <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+                <td class="center"><span class="dash" aria-label="No">&mdash;</span></td>
+              </tr>
+              <tr>
+                <td>One-time Pro purchase ($48 USD) or Pro Monthly ($18 USD/mo) with 14-day guarantee</td>
                 <td class="center col-highlight"><span class="check" aria-label="Yes">&#10003;</span></td>
                 <td class="center"><span class="dash" aria-label="Subscription focus">&mdash;</span></td>
                 <td class="center"><span class="check" aria-label="Yes">&#10003;</span></td>
@@ -539,7 +588,8 @@
               <li><strong>Fast listing QA &amp; polishing</strong> with live Google SERP and mobile title truncation previews.</li>
               <li><strong>1-click tag deduplication &amp; policy checks</strong> before hitting publish across 4 marketplaces.</li>
               <li><strong>Zero-account privacy</strong> so unreleased SKU titles and niches stay strictly on your device.</li>
-              <li><strong>Free Core or a flat $48 USD one-time option</strong> (or $18 USD/mo) with no lock-in.</li>
+              <li><strong>4 marketplace starter presets &amp; free offline Listing Audit Report (.html)</strong> to audit fast and share portable summaries.</li>
+              <li><strong>Free Core or a flat $48 USD one-time option</strong> (or $18 USD/mo, 14-day guarantee) with no lock-in.</li>
             </ul>
           </div>
           <div class="card">
@@ -578,7 +628,9 @@
             <summary>Is ListingStudio free to start, and do I need to connect my shop?</summary>
             <p>
               Yes. ListingStudio has a Free Core that works immediately in your browser with no account or store OAuth
-              connection required. Optional Pro upgrades are $18 USD/mo or $48 USD one-time.
+              connection required, including 4 marketplace starter presets and a free hardened offline Listing Audit
+              Report (.html) export. Optional Pro upgrades are $18 USD/mo or $48 USD one-time, backed by a 14-day
+              guarantee.
             </p>
           </details>
         </div>
@@ -588,14 +640,28 @@
         <div class="cta-banner">
           <h2>Polish your next listing in under a minute</h2>
           <p>
-            Open ListingStudio free right in your browser &mdash; check mobile truncation, Google SERP snippets, tags,
-            and policy flags across Etsy, Amazon, Shopify, and TikTok Shop.
+            Open ListingStudio free right in your browser to load 4 marketplace starter presets, check mobile
+            truncation, Google SERP snippets, tags, and policy flags, and export a hardened offline Listing Audit
+            Report (.html) across Etsy, Amazon, Shopify, and TikTok Shop.
           </p>
           <div class="cta-row">
             <a class="cta-btn" href="../../listingstudio/">Open ListingStudio Free &rarr;</a>
             <a class="cta-btn-gold" href="../../#apps">Explore All ArunoMax Labs Tools &rarr;</a>
           </div>
         </div>
+        <aside class="companion-strip" aria-label="Offline Seller Companion Kits">
+          <span class="companion-kicker">Offline Seller Companion Kit</span>
+          <h3>Want the offline Excel True-Margin Workbook, Playbook PDF &amp; 24-Point Listing Audit Checklist?</h3>
+          <p>
+            Payhip kits include instant download and a 14-day ArunoMax Labs guarantee (support@arunomaxlabs.com).
+            The Amazon Kindle companion eBook follows the standard Amazon Kindle return policy.
+          </p>
+          <div class="companion-links">
+            <a class="companion-link" href="https://payhip.com/b/1KBtp" target="_blank" rel="noopener noreferrer">Payhip Standalone Kit ($15 USD) &rarr;</a>
+            <a class="companion-link primary" href="https://payhip.com/b/k0WFJ" target="_blank" rel="noopener noreferrer">Payhip Complete Bundle ($24 USD) &rarr;</a>
+            <a class="companion-link" href="https://www.amazon.com/dp/B0HVYNBQWQ" target="_blank" rel="noopener noreferrer">Amazon Kindle eBook ($6.99 USD) &rarr;</a>
+          </div>
+        </aside>
         <div class="related-links">
           <span>More comparisons:</span>
           <a href="../etsy-fba-profit-calculator/">RealMarginCalc vs Etsy &amp; FBA Fee Calculators &rarr;</a>

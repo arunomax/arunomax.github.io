@@ -2,6 +2,7 @@ import { CHECKOUT_CONFIG } from "./config/checkout.js";
 import { SAMPLE_LISTING, auditListing } from "./engine.js";
 import { getStarterPreset, resolveResetListing } from "./presets.js";
 import { buildAuditReportHtml } from "./exporter.js";
+import { SHARE_HASH_PREFIX, decodeListing, encodeListing, isShareHash } from "./shareLink.js";
 
 const STORAGE_PRO_KEY = "ls_pro_unlocked";
 
@@ -26,6 +27,112 @@ function showToast(msg) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+}
+
+// --- Zero-server shareable listing audit links (#s=...) ---
+const SHARE_COPIED_MSG = "Link copied! Encodes your listing in the URL hash; nothing is sent to a server.";
+let shareStatusTimer = null;
+
+function setShareStatus(msg, { persist = false, isError = false } = {}) {
+  const el = document.getElementById("shareStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("share-status-error", Boolean(isError));
+  el.classList.remove("hidden");
+  clearTimeout(shareStatusTimer);
+  if (!persist) {
+    shareStatusTimer = setTimeout(() => el.classList.add("hidden"), 6000);
+  }
+}
+
+function hideShareFallback() {
+  const input = document.getElementById("shareFallbackInput");
+  if (!input) return;
+  input.value = "";
+  input.classList.add("hidden");
+}
+
+function showShareFallback(url) {
+  const input = document.getElementById("shareFallbackInput");
+  if (!input) return;
+  input.value = url;
+  input.classList.remove("hidden");
+  input.focus();
+  input.select();
+  setShareStatus(
+    "Clipboard is blocked. The link is selected below so you can copy it manually. Your listing stays in the URL hash; nothing is sent to a server.",
+    { persist: true }
+  );
+}
+
+async function copyShareLink() {
+  const encoded = encodeListing(state.input, state.samplePresetId);
+  if (!encoded.ok) {
+    hideShareFallback();
+    const detail =
+      encoded.reason === "field_too_long"
+        ? `Listing text is too long for a share link (${encoded.field} exceeds ${encoded.max} characters). Shorten it or use Export Audit Report (.html).`
+        : `Listing text is too long for a share link (${encoded.hashLength}/${encoded.max} characters). Shorten the copy or use Export Audit Report (.html).`;
+    setShareStatus(detail, { persist: true, isError: true });
+    return;
+  }
+  const url = `${location.origin}${location.pathname}${SHARE_HASH_PREFIX}${encoded.payload}`;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("no clipboard");
+    await navigator.clipboard.writeText(url);
+    hideShareFallback();
+    setShareStatus(SHARE_COPIED_MSG);
+  } catch {
+    showShareFallback(url);
+  }
+}
+
+function setSharedBanner(visible) {
+  const banner = document.getElementById("sharedScenarioBanner");
+  if (banner) banner.classList.toggle("hidden", !visible);
+}
+
+function hydrateFromHash() {
+  const hash = location.hash || "";
+  if (!isShareHash(hash)) {
+    setSharedBanner(false);
+    return false;
+  }
+  const decoded = decodeListing(hash);
+  if (!decoded) {
+    setSharedBanner(false);
+    return false;
+  }
+  state.input = {
+    platform: decoded.platform,
+    title: decoded.title,
+    priceDisplay: decoded.priceDisplay,
+    rawTags: decoded.rawTags,
+    bullets: decoded.bullets,
+    description: decoded.description,
+  };
+  state.samplePresetId = decoded.presetId && getStarterPreset(decoded.presetId) ? decoded.presetId : null;
+  syncInputs();
+  render();
+  setSharedBanner(true);
+  return true;
+}
+
+function clearShareLink() {
+  try {
+    history.replaceState(null, "", `${location.pathname}${location.search}`);
+  } catch {
+    // ignore
+  }
+  setSharedBanner(false);
+  hideShareFallback();
+  setShareStatus("Shared link cleared from the address bar. Your listing copy is unchanged.");
+}
+
+function bindShareEvents() {
+  document.getElementById("copyShareLinkBtn").addEventListener("click", copyShareLink);
+  document.getElementById("clearShareLinkBtn").addEventListener("click", clearShareLink);
+  window.addEventListener("hashchange", hydrateFromHash);
 }
 
 function renderCrossLink() {
@@ -310,4 +417,6 @@ loadState();
 renderCrossLink();
 syncInputs();
 bindEvents();
+bindShareEvents();
 render();
+hydrateFromHash();

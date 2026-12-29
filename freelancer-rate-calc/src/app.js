@@ -2,6 +2,7 @@ import { CHECKOUT_CONFIG } from "./config/checkout.js";
 import { CURRENCIES, REGION_PRESETS, calculateFreelancerRates } from "./engine.js";
 import { buildRateCardHtml } from "./exporter.js";
 import { STARTER_PRESETS, getStarterPresetById } from "./presets.js";
+import { SHARE_HASH_PREFIX, decodeScenario, encodeScenario, isShareHash } from "./shareLink.js";
 
 const STORAGE_PRO_KEY = "frc_pro_unlocked";
 const STORAGE_SCENARIOS_KEY = "frc_saved_scenarios";
@@ -495,6 +496,103 @@ function bindEvents() {
   });
 }
 
+// --- Zero-server shareable rate scenario links (#s=...) ---
+const SHARE_COPIED_MSG = "Link copied. All numbers stay in the URL; nothing is sent to a server.";
+let shareStatusTimer = null;
+
+function setShareStatus(msg, { persist = false } = {}) {
+  const el = document.getElementById("shareStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(shareStatusTimer);
+  if (!persist) {
+    shareStatusTimer = setTimeout(() => el.classList.add("hidden"), 6000);
+  }
+}
+
+function hideShareFallback() {
+  const input = document.getElementById("shareFallbackInput");
+  if (!input) return;
+  input.value = "";
+  input.classList.add("hidden");
+}
+
+function showShareFallback(url) {
+  const input = document.getElementById("shareFallbackInput");
+  if (!input) return;
+  input.value = url;
+  input.classList.remove("hidden");
+  input.focus();
+  input.select();
+  setShareStatus("Clipboard is blocked. The link is selected below, so copy it manually. Numbers stay in the URL; nothing is sent to a server.", { persist: true });
+}
+
+async function copyShareLink() {
+  const url = `${location.origin}${location.pathname}${SHARE_HASH_PREFIX}${encodeScenario(state.inputs, state.activePresetId)}`;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("no clipboard");
+    await navigator.clipboard.writeText(url);
+    hideShareFallback();
+    setShareStatus(SHARE_COPIED_MSG);
+  } catch {
+    showShareFallback(url);
+  }
+}
+
+function setSharedBanner(visible) {
+  const banner = document.getElementById("sharedScenarioBanner");
+  if (banner) banner.classList.toggle("hidden", !visible);
+}
+
+function hydrateFromHash() {
+  const hash = location.hash || "";
+  if (!isShareHash(hash)) {
+    setSharedBanner(false);
+    return false;
+  }
+  const sc = decodeScenario(hash);
+  if (!sc) return false; // invalid or hostile: fail silently, keep current state
+  const regionBase = REGION_PRESETS[sc.region] || REGION_PRESETS.GLOBAL;
+  state.activePresetId = sc.preset && getStarterPresetById(sc.preset) ? sc.preset : null;
+  state.inputs = {
+    ...regionBase,
+    region: sc.region,
+    currencyCode: sc.currency,
+    scenarioName: sc.label,
+    desiredTakeHome: sc.desiredTakeHome,
+    monthlyOverhead: sc.monthlyOverhead,
+    hoursPerWeek: sc.hoursPerWeek,
+    leaveWeeks: sc.leaveWeeks,
+    nonBillablePct: sc.nonBillablePct,
+    taxPct: sc.taxPct,
+    retirementPct: sc.retirementPct,
+    projectHours: sc.projectHours,
+  };
+  syncInputsToDom();
+  renderStarterPresets();
+  render();
+  setSharedBanner(true);
+  return true;
+}
+
+function clearShareLink() {
+  try {
+    history.replaceState(null, "", `${location.pathname}${location.search}`);
+  } catch {
+    // ignore
+  }
+  setSharedBanner(false);
+  hideShareFallback();
+  setShareStatus("Shared link cleared from the address bar. Your numbers are unchanged.");
+}
+
+function bindShareEvents() {
+  document.getElementById("copyShareLinkBtn").addEventListener("click", copyShareLink);
+  document.getElementById("clearShareLinkBtn").addEventListener("click", clearShareLink);
+  window.addEventListener("hashchange", hydrateFromHash);
+}
+
 function renderCrossLink() {
   const cfg = CHECKOUT_CONFIG.crossLink;
   const bar = document.getElementById("crossLinkBar");
@@ -527,6 +625,8 @@ loadPersistence();
 syncInputsToDom();
 renderStarterPresets();
 bindEvents();
+bindShareEvents();
 renderCrossLink();
 renderSavedScenarios();
 render();
+hydrateFromHash();

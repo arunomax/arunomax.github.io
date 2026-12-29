@@ -562,3 +562,35 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .listed-on__label { flex-basis: 100%; }
   .dir-badge { padding: 5px 9px; font-size: 0.74rem; }
 }
+
+/* --- Zero-server shareable rate scenario link banner & inline status --- */
+.share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: var(--radius);
+  background: rgba(56, 189, 248, 0.1);
+  font-size: 0.82rem;
+}
+.share-banner span { min-width: 0; word-break: break-word; }
+.share-status {
+  margin: -6px 0 10px;
+  padding: 7px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  font-size: 0.78rem;
+  color: var(--text);
+  word-break: break-word;
+}
+input[type="text"].share-fallback-input {
+  margin: 0 0 14px;
+  font-size: 0.75rem;
+  padding: 6px 8px;
+  min-width: 0;
+}

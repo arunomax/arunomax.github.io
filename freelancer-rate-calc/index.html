@@ -144,6 +144,10 @@
       </section>
 
       <section>
+        <div id="sharedScenarioBanner" class="share-banner hidden" role="status">
+          <span>Loaded a shared rate scenario locally. Nothing was sent to a server.</span>
+          <button type="button" id="clearShareLinkBtn" class="btn btn-ghost btn-sm">Clear Shared Link</button>
+        </div>
         <div id="errorBanner" class="alert-banner alert-err hidden" role="alert"></div>
         <div id="gstBanner" class="alert-banner alert-warn hidden"></div>
 
@@ -173,10 +177,13 @@
 
           <div class="action-row">
             <button type="button" id="copySummaryBtn" class="btn">Copy Summary</button>
+            <button type="button" id="copyShareLinkBtn" class="btn">Copy Share Link</button>
             <button type="button" id="exportHtmlBtn" class="btn btn-primary">Export Rate Card (.html)</button>
             <button type="button" id="saveScenarioBtn" class="btn">Save Scenario (Pro)</button>
             <button type="button" id="exportCsvBtn" class="btn">Export Rate Card CSV (Pro)</button>
           </div>
+          <div id="shareStatus" class="share-status hidden" aria-live="polite"></div>
+          <input type="text" id="shareFallbackInput" class="share-fallback-input hidden" readonly aria-label="Shareable scenario link">
 
           <div class="trap-card">
             <h3>The "Naive 2,080h Trap" vs. Your True Rate</h3>

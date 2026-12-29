@@ -91,6 +91,11 @@
       </div>
     </section>
 
+    <div id="sharedScenarioBanner" class="share-banner hidden" role="status">
+      <span>Loaded a shared listing audit from the URL hash locally. Nothing was sent to a server.</span>
+      <button type="button" id="clearShareLinkBtn" class="btn btn-ghost btn-sm">Clear Shared Link</button>
+    </div>
+
     <main class="grid">
       <section class="panel">
         <h2>
@@ -126,9 +131,13 @@
         <div class="actions">
           <button type="button" id="dedupeTagsBtn" class="btn">Deduplicate &amp; Trim Tags</button>
           <button type="button" id="copyTagsBtn" class="btn">Copy Clean Tags</button>
+          <button type="button" id="copyShareLinkBtn" class="btn">Copy Share Link</button>
           <button type="button" id="exportAuditHtmlBtn" class="btn">Export Audit Report (.html)</button>
           <button type="button" id="exportCsvBtn" class="btn">Export Listing CSV (Pro)</button>
         </div>
+        <p class="share-privacy-note">Your listing text is encoded inside the link itself; nothing is uploaded to a server.</p>
+        <div id="shareStatus" class="share-status hidden" role="status" aria-live="polite"></div>
+        <input type="text" id="shareFallbackInput" class="share-fallback-input hidden" readonly aria-label="Shareable listing audit link">
       </section>
 
       <section>
